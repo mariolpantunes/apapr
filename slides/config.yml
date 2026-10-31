@@ -1,0 +1,20 @@
+subtitle: IA Aplicada a Planos e Relatórios de Atividade
+author: Mário Antunes
+institute: Universidade de Aveiro
+date: 2026
+colorlinks: true
+highlight-style: tango
+mainfont: Noto Sans
+sansfont: Noto Sans
+monofont: Noto Sans Mono
+theme: moloch
+themeoptions:
+  - sectionpage=progressbar
+  - numbering=fraction
+  - progressbar=frametitle
+resource-path:
+  - "."
+  - "../assets"
+  - "../assets/figures"
+include-in-header:
+  - "header.tex"
