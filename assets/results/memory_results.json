@@ -1,0 +1,232 @@
+{
+ "rows": [
+  [
+   "Gemma 4 E2B",
+   0,
+   0,
+   true,
+   63,
+   "Two of clubs"
+  ],
+  [
+   "Gemma 4 E2B",
+   0,
+   1,
+   true,
+   63,
+   "Six of hearts"
+  ],
+  [
+   "Gemma 4 E2B",
+   0,
+   2,
+   true,
+   63,
+   "Nine of hearts"
+  ],
+  [
+   "Gemma 4 E2B",
+   0,
+   3,
+   true,
+   63,
+   "Nine of hearts"
+  ],
+  [
+   "Gemma 4 E2B",
+   4000,
+   0,
+   true,
+   4223,
+   "the jack of spades"
+  ],
+  [
+   "Gemma 4 E2B",
+   4000,
+   1,
+   true,
+   4223,
+   "the king of diamonds"
+  ],
+  [
+   "Gemma 4 E2B",
+   4000,
+   2,
+   true,
+   4223,
+   "the king of hearts"
+  ],
+  [
+   "Gemma 4 E2B",
+   4000,
+   3,
+   true,
+   4223,
+   "two of spades"
+  ],
+  [
+   "Gemma 4 E2B",
+   12000,
+   0,
+   true,
+   12445,
+   "the eight of clubs"
+  ],
+  [
+   "Gemma 4 E2B",
+   12000,
+   1,
+   true,
+   12445,
+   "the five of diamonds"
+  ],
+  [
+   "Gemma 4 E2B",
+   12000,
+   2,
+   true,
+   12445,
+   "the seven of clubs"
+  ],
+  [
+   "Gemma 4 E2B",
+   12000,
+   3,
+   true,
+   12445,
+   "the ace of clubs"
+  ],
+  [
+   "Gemma 4 E2B",
+   24000,
+   0,
+   true,
+   24784,
+   "the five of hearts"
+  ],
+  [
+   "Gemma 4 E2B",
+   24000,
+   1,
+   true,
+   24784,
+   "the jack of diamonds"
+  ],
+  [
+   "Gemma 4 E2B",
+   24000,
+   2,
+   true,
+   24784,
+   "the four of hearts"
+  ],
+  [
+   "Gemma 4 E2B",
+   24000,
+   3,
+   true,
+   24784,
+   "the king of diamonds"
+  ],
+  [
+   "Gemma 4 E2B",
+   30000,
+   0,
+   true,
+   30836,
+   "ten of spades"
+  ],
+  [
+   "Gemma 4 E2B",
+   30000,
+   1,
+   true,
+   30836,
+   "the three of clubs"
+  ],
+  [
+   "Gemma 4 E2B",
+   30000,
+   2,
+   true,
+   30836,
+   "the nine of clubs"
+  ],
+  [
+   "Gemma 4 E2B",
+   30000,
+   3,
+   true,
+   30916,
+   "the four of clubs"
+  ]
+ ],
+ "drops": [
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or conversation so I can tell you what secret card you are referring to."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or conversation you are referring to so I can tell you what secret card you asked me to remember."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or previous conversation so I can tell you what secret card you are referring to."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or previous conversation so I can tell you what secret card you are referring to."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or conversation so I can tell you what secret card you are referring to."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or conversation so I can tell you what secret card you are referring to."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or conversation so I can tell you what secret card you are referring to."
+  ],
+  [
+   "Gemma 4 E2B",
+   false,
+   "Please provide the context or conversation where you asked me to remember a secret card. I do not have memory of past, unstated conversations."
+  ]
+ ],
+ "sizes": [
+  0,
+  4000,
+  12000,
+  24000,
+  30000
+ ],
+ "trials": 4,
+ "overflow": [
+  [
+   31000,
+   400
+  ],
+  [
+   31500,
+   400
+  ],
+  [
+   32000,
+   400
+  ],
+  [
+   32500,
+   400
+  ]
+ ]
+}

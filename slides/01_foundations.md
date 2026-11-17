@@ -1,5 +1,5 @@
 ---
-title: "IA Aplicada a Planos e Relatórios"
+title: "Inteligência Artificial (IA) Aplicada a Planos e Relatórios"
 subtitle: "Session 01 — Foundations of AI for Technical Writing"
 ---
 
@@ -7,38 +7,159 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 
 ## About this course
 
-* Trainer: Mário Antunes — DETI, Universidade de Aveiro
-* 6 sessions × 3 h (18 h), hands-on, no coding required
-* Focus tool: **goose** (GUI version) — an AI agent for everyday document work
-* Goal: a full plan/report workflow — structure, data, synthesis, review, production
+:::: {.columns}
+::: {.column width="68%"}
+* Trainer: Mário Antunes — Computer Science (DETI), Universidade de Aveiro (UA)
+* 5 sessions, **18 hours** (23 Nov – 16 Dec), hands-on — **no coding required**
+* Every session: short ideas, then **use cases** from an ordinary planning day, solved live
+* You leave with a **prompt library**: your own prompts, tested on your own kind of task
+<!-- defines: goose -->* Focus tool: **goose** a graphical app (GUI) — an AI agent for everyday document work
+  (an agent = a model that can call tools; more on this in "LLM versus agent")
+:::
+::: {.column width="28%"}
+\scriptsize Bring paper and pen: the course starts **today, theory only**
+:::
+::::
 
-## Rules of the course
+## The five sessions
 
-* **Synthetic data only** in the exercises — never real internal documents in public tools
-* AI output is a **draft**: every institutional document needs human verification
-* The final deliverable is a real draft, so save every prompt that works
+| # | Date | Length | Theme |
+|:-----------:|:-----------------|:------------:|:--------------------------------------------------|
+| 1 | 23 Nov | 3 h 30 | How AI works, where it fails, safe use *(theory)* |
+| 2 | 25 Nov | 3 h 30 | Agents, outlines, prompts, connections |
+| 3 | 2 Dec | 3 h 30 | Data to narrative: tables, analysis, drafts |
+| 4 | 9 Dec | 3 h 30 | Synthesis: sources, contradictions |
+| 5 | 16 Dec | 4 h | Review loop, verification and the final project |
 
-# How an LLM works
+## Contents
 
-## Tokens, attention, auto-regression
+```{=latex}
+\begin{multicols}{2}
+\tableofcontents[hideallsubsections]
+\end{multicols}
+```
+
+## Rules of thumb for safe AI
+
+* **Never** put real data into a public AI tool — we use **synthetic** data only
+* AI answers are **drafts**: you read, check and decide
+* Ask at any moment; share the prompts that worked
+* **Verify** every number, name, date and quotation against the source before you use it
+* Give the model the **document** instead of asking from memory: it then quotes instead of guessing
+* Use the **institutional** account and the tool your organisation approved
+* **Say it** when a text is AI-assisted, and keep the original you pasted
+* You stay **responsible** for what you send: the tool is not
+* In doubt: synthetic data first, the data-protection contact second
+
+## Warm-up: remember this card
 
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}
-  \node[fillbox=cblue, text width=2.2cm] (in) {Text in\\ tokens};
-  \node[fillbox=corange, text width=2.2cm, right=4mm of in] (emb) {Embeddings\\ meaning as\\ numbers};
-  \node[fillbox=cgreen, text width=2.2cm, right=4mm of emb] (att) {Attention\\ every token\\ sees the others};
-  \node[fillbox=cred, text width=2.2cm, right=4mm of att] (out) {Probabilities\\ next token};
-  \draw[flow] (in) -- (emb); \draw[flow] (emb) -- (att); \draw[flow] (att) -- (out);
-  \draw[flow] (out.south) -- ++(0,-0.6) -| node[note, pos=0.25, below] {auto-regressive: output feeds back as input} (in.south);
+  \draw[fill=white, draw=black!70, line width=0.8pt, rounded corners=5pt] (0,0) rectangle (3.1,4.3);
+  \node[font=\Large\bfseries, text=black, anchor=north west, align=center, inner sep=2pt] at (0.1,4.2) {Q\\$\spadesuit$};
+  \node[font=\Large\bfseries, text=black, anchor=north west, align=center, inner sep=2pt, rotate=180] at (3.0,0.1) {Q\\$\spadesuit$};
+  \node[font=\fontsize{64}{64}\selectfont, text=black] at (1.55,2.15) {$\spadesuit$};
 \end{tikzpicture}
 \end{center}
 ```
+* The **queen of spades**: keep it in mind, we will come back to it
 
-* The model predicts the next token, again and again — fluent, not fact-checked
-* Everything it "knows" is compressed in its weights, with a **cut-off date**
+# What is AI?
 
-## Latent space, in one picture
+## Four words that are not the same
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \draw[fill=cblue!12, draw=cblue!80!black, thick] (0,0) ellipse (4.3cm and 2.2cm);
+  \draw[fill=corange!15, draw=corange!80!black, thick] (0,-0.28) ellipse (3.55cm and 1.7cm);
+  \draw[fill=cgreen!18, draw=cgreen!80!black, thick] (0,-0.56) ellipse (2.8cm and 1.2cm);
+  \node[font=\footnotesize\bfseries] at (0,1.8) {Artificial intelligence};
+  \node[font=\footnotesize\bfseries] at (0,1.05) {Machine learning};
+  \node[font=\footnotesize\bfseries, align=center] at (0,-0.56) {Deep learning\\ \scriptsize (generative AI: GPT, Gemma, Llama)};
+\end{tikzpicture}
+\end{center}
+```
+<!-- defines: examples -->* **AI**: software that does tasks we call "intelligent"; **ML**: it learns from examples
+* **Deep learning**: ML with many layers — **LLMs** are such models, built on the transformer
+
+## A brief history, in one line
+
+<!-- defines: search -->
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.45cm}
+  \node[uni=cblue] (a) {\textbf{1956--1980}\\ Search, logic\\ expert systems};
+  \node[uni=cgray, right=4mm of a] (b) {\textbf{1980s--2000s}\\ Machine learning\\ data, compute};
+  \node[uni=corange, right=4mm of b] (c) {\textbf{2012--2016}\\ Deep learning\\ AlexNet, GPUs};
+  \node[uni=cgreen, right=4mm of c] (d) {\textbf{2017--2022}\\ Transformer, GPT\\ ChatGPT};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
+\end{tikzpicture}
+\end{center}
+```
+* The change of the last years is **accessibility**: anyone with a laptop can use AI now
+* Hype, winter, new idea — the pattern repeats
+* Today's boom is the largest yet; the tool sits on every desk
+
+## The AI winters
+
+| Winter | Triggers | What happened |
+|:-------------------|:---------------------------------------------|:-----------------------------|
+| **1974–1980** | failed translation (1966), perceptron criticism (1969), Lighthill report (1973) | funding cuts in the US and the UK |
+| **1987–2000** | collapse of the LISP-machine market (1987), expert systems abandoned in the 1990s | the billion-dollar AI industry collapsed |
+
+* The 1954 Georgetown–IBM demonstration translated **49 sentences** with a **250-word** vocabulary — and made headlines
+* Lesson: **hype, then disappointment**; the term "AI winter" was coined in 1984 as a warning
+
+## Rules versus learning
+
+<!-- defines: good -->| | Classic software | Machine learning |
+|:--------------------|:--------------------------------------|:----------------------------------|
+| Who writes the logic? | a programmer | the data |
+| Example | "if budget > 1000 € then ask approval" | "this e-mail looks like a complaint" |
+
+| When it is wrong | a bug, it can be fixed | a statistic, it can only be reduced |
+| You must | test it | **check** it |
+
+* Classic software: **data + rules $\to$ answers**; machine learning: **data + answers $\to$ rules**
+* Rules fail where **we know more than we can tell** (Polanyi's paradox): nobody can write the rules that define a good plan, so we show examples instead
+
+## Where you already meet AI at work
+
+| Situation | What the AI does |
+|:----------------------------------------------|:------------------------------------------------|
+| Spam filter, e-mail sorting | classifies messages |
+| Spell check, "smart reply" | predicts the next words |
+| Translation, subtitles | converts text and speech |
+| Maps, delivery planning | finds the best route |
+| ChatGPT, Copilot, Claude | **generates** text, tables, code |
+
+* The difference now: you **converse** with it and it writes for you
+
+## What generative models do
+
+* One task, repeated: predict the **next token** (a piece of text)
+* Trained on a large part of the public internet: plans, reports, minutes, e-mails
+* The result is a model of **plausible writing**, not a database of facts
+* Consequence: fluent and confident — and able to **invent**
+
+# How an LLM works
+
+## Tokens: the pieces of text
+
+| Text | Tokens (typical split) | Count |
+|:--------------------------------------|:-----------------------------------------|:-------------:|
+| plan | plan | 1 |
+| execution | execu · tion | 2 |
+| Plano n.º 8902 | Pl · ano · n · .º · 89 · 02 | 6 |
+| *1 page of text (500 words)* | | about 670 |
+
+* Rule of thumb: **750 words are about 1000 tokens**; splits differ per model and per language
+
+## Latent (embedding) space
 
 ```{=latex}
 \begin{center}
@@ -54,41 +175,618 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 \end{tikzpicture}
 \end{center}
 ```
+* Every text becomes a **vector**: a position in a space of thousands of dimensions
+* Similar meanings sit close: *objective* near *goal*, *budget* near *cost*
+* This is why the model "understands" paraphrases: same region, different words
 
-# Hallucination
+## A real latent space
+
+![24 sentences of four office topics, 768 numbers each, squeezed to 2 by three methods: the groups appear without being told](plots/01/d1_embeddings.pdf){width=78%}
+
+* Sentences of the same topic land closer; flattening **loses information**, so the three pictures differ
+
+## Attention: which tokens matter?
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \node[fillbox=cblue, text width=2.4cm] (ctx) {Context\\ the words so far};
+  \node[fillbox=corange, text width=2.4cm, right=8mm of ctx] (att) {Attention\\ weights};
+  \node[fillbox=cgreen, text width=2.4cm, right=8mm of att] (out) {Next token\\ distribution};
+  \draw[flow] (ctx) -- node[note, above] {sees all} (att);
+  \draw[flow] (att) -- node[note, above] {weighted} (out);
+\end{tikzpicture}
+\end{center}
+```
+* Attention lets each token look at **all** others and decide what is relevant
+* This is the "transformer" (2017): the idea that made today's models possible
+* It is why the model can keep a thread through a long document
+
+## The next word is a choice among probabilities
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \node[note, anchor=east] at (-0.1,2.0) {"The plan was approved by the \ldots"};
+  \foreach \w/\p/\y in {council/3.6/1.4, board/1.4/0.9, dean/1.0/0.4, moon/0.1/-0.1} {
+    \node[note, anchor=east] at (-0.1,\y) {\w};
+    \fill[cblue!70] (0,\y-0.15) rectangle (\p,\y+0.15);
+  }
+  \node[note] at (4.6,0.9) {illustrative values};
+\end{tikzpicture}
+\end{center}
+```
+* The model outputs a **distribution**: "council" 62 %, "board" 21 %, "dean" 9 %
+* It **samples** from it: the same prompt can give different answers
+* Temperature controls the risk taken; lower means more repetitive
+* Rule: if a wording matters, **ask twice** and compare
+
+## Training, step 1: learn from text
+
+* **GPT** = **G**enerative **P**re-trained **T**ransformer: it first reads a huge amount of text **without labels**
+* The exercise is self-made: hide the next token, predict it, compare, correct (**self-supervised** learning)
+* No person marks the answers: the text itself is the teacher; this is why the data can be so large
+* Result: a model that continues text fluently — **not** yet a helpful assistant
+
+## Training, step 2: refine with people
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.8cm}
+  \node[uni=cblue] (a) {\textbf{Pre-trained}\\ model};
+  \node[uni=corange, right=4mm of a] (b) {\textbf{People rank}\\ several answers};
+  \node[uni=cgreen, right=4mm of b] (c) {\textbf{Reward model}\\ learns the ranking};
+  \node[uni=cpurple, right=4mm of c] (d) {\textbf{Refined}\\ assistant};
+  \draw[arc] (a)--(b); \draw[arc] (b)--(c); \draw[arc] (c)--(d);
+\end{tikzpicture}
+\end{center}
+```
+* **RLHF** (reinforcement learning from human feedback): people rank answers, a reward model learns the ranking, the model is tuned to score high
+* Why: a bigger model is not automatically better at **following what the user wants** (InstructGPT, 2022)
+* The second, manual validation layer on top of the self-learning one
+
+## Training versus using
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{3}{7mm}\setlength{\unih}{2.1cm}
+  \node[uni=cgray] (d) {\textbf{Training}\\ months, thousands of chips,\\ text of the whole web};
+  \node[uni=cblue, right=7mm of d] (m) {\textbf{Model}\\ fixed numbers\\ (a file)};
+  \node[uni=cgreen, right=7mm of m] (u) {\textbf{Using}\\ seconds, your question\\ in, text out};
+  \draw[arc] (d) -- (m); \draw[arc] (m) -- (u);
+\end{tikzpicture}
+\end{center}
+```
+* After training it **does not learn** from your chat; it has a **knowledge cutoff** date
+* It cannot learn **during** a session: what you say now is not "stored"
+* Unless the tool **retains** you: know the retention setting of your tool
+
+# Memory and context
+
+## What does a chat remember?
+
+* The model itself remembers **nothing**: it reads the text it is given, every time
+* A chat looks like a conversation because the program sends the **whole history again** at every turn
+* New chat = **empty memory**; a very long chat = a very long text to read
+* "Memory" features of assistants are **notes stored by the program** and added to the text; they can be wrong or outdated
+
+## The context window: its working memory
+
+| Window | Words | Pages (500 w) | Example use |
+|:--------------------|:-------------:|:------------------:|:---------------------------------------|
+| 8 000 tokens | 6 000 | 12 | one long e-mail thread |
+| 32 000 tokens | 24 000 | 48 | a plan and its annexes |
+| 128 000 tokens | 96 000 | 192 | a whole manual |
+
+* Everything important must be **in the window**: documents, instructions, examples
+* Past the window the request is **rejected outright**
+* Cut old messages and what they held is **gone**: "I do not know"
+* Rule: for a new task, **start a new conversation**
+
+## Pause: what was the card?
+
+* Without scrolling back: **which card was it?**
+* Hands up: who remembers it?
+* Everything since the warm-up slide was *more text in the session* — your own context window
+
+# The tools
+
+## The assistant landscape
+
+| Layer | What it is | Examples |
+|:-----------------------|:----------------------------|:------------------------------------------|
+| **Models** | the trained network | open: Gemma, Qwen, Llama, DeepSeek; closed: GPT, Claude, Gemini |
+| **Chat assistants** | chat and history on a model | ChatGPT, Microsoft Copilot, Google Gemini, Claude, Mistral Le Chat |
+| **Agents** | model + tools + a loop | **goose**, Claude Code, Codex CLI, Gemini CLI, OpenCode |
+
+* Same rules for all: institutional account first, synthetic data, always verify
+
+## Cloud or local?
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{2}{6mm}\setlength{\unih}{1.7cm}
+  \node[uni=corange] (c) {\textbf{Cloud model}\\ large, very capable\\ data leaves the machine};
+  \node[uni=cgreen, right=6mm of c] (l) {\textbf{Local model}\\ tiny to small, fast\\ data stays on the machine};
+\end{tikzpicture}
+\end{center}
+```
+* **Cloud**: best quality; data leaves your machine — check the retention rules
+* **Local**: smaller models on a dedicated neural chip (NPU); data never leaves the laptop
+* This course: **goose** desktop with a local model on a neural chip for the live demos
+* Same workflow either way — only the quality and the confidentiality change
+
+## LLM versus agent
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{2}{16mm}\setlength{\unih}{1.5cm}
+  \node[uni=cblue] (l) {\textbf{LLM}\\ one turn: text in, text out\\ you do every step};
+  \node[uni=cgreen, right=16mm of l] (a) {\textbf{Agent}\\ LLM + tools + loop\\ plans, acts, checks};
+  \draw[arc] (l) -- node[note, above, align=center] {+ tools,\\ loop} (a);
+\end{tikzpicture}
+\end{center}
+```
+* An agent can **read files, run commands, call tools** and repeat until the task is done — **you approve** each action
+* Plans and reports need files: this course uses an **agent** (goose)
+* Consequence: an agent can **act** on your machine — and make mistakes
+
+## Check the live demo before you click
+
+* **Is it alive?** First prompt: *"Reply with exactly: ready"*; the session start line shows the provider and the model
+* **Which setup am I on?** Tiny model: expect mistakes; bigger model: expect a plan and slower answers
+* **Synthetic data only**: the files in `synthetic_data/`, never a real service document
+* **Read before you approve**: each command and each file the agent wants to touch
+* An odd answer? Start a **new session**: a long session rots (see the limitations)
+* Trainer: `make flm-status` before class; `make flm-down flm-up` if the NPU stalls
+
+# Prompting
+
+## Beyond prompts: hints, skills and MCP
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.85cm}
+  \node[uni=cblue] (p) {\textbf{Prompt}\\ one task\\ now};
+  \node[uni=corange, right=4mm of p] (h) {\textbf{Hints}\\ always-on rules\\ of your work};
+  \node[uni=cgreen, right=4mm of h] (s) {\textbf{Skills}\\ a recipe you\\ reuse};
+  \node[uni=cpurple, right=4mm of s] (m) {\textbf{MCP}\\ a connection\\ to tools and data};
+\end{tikzpicture}
+\end{center}
+```
+<!-- defines: hint -->* **Hints** (an `AGENTS.md` file) tell the agent how you want things done
+<!-- defines: outline -->* **Skills** (`SKILL.md`) package a task you repeat; **MCP** (Model Context Protocol) connects an agent to mail, files, databases
+* By the end of the course you write **one of each**; today: the prompt
+
+## Anatomy of a good prompt
+
+| Part | What you give | Example |
+|:----------------|:-----------------------------|:------------------------------------------------|
+| **Role** | who the model plays | "you support a planning officer" |
+| **Context** | the facts it needs | the activity list, pasted below |
+| **Task** | one clear request | "outline in 5 sections" |
+| **Format** | the shape of the answer | numbered list, English, max 120 words |
+
+* One task per prompt; the more precise the request, the less the model guesses
+
+## A bad prompt and a good prompt
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+  \setunirow{10.6cm}{2}{4mm}\setlength{\unih}{4.3cm}
+  \node[uni=cred] (b) {\textbf{Bad}\\[2pt] \textit{``Write a plan for my department.''}};
+  \node[uni=cgreen, right=4mm of b] (g) {\textbf{Good}\\[2pt] \textit{``You support a planning officer. Using only the activity list below, write a plan outline with 5 sections, English, max 150 words; write MISSING when the list does not say.''}};
+\end{tikzpicture}
+\end{center}
+```
+* **Bad**: no role, no source, no limits, no format; the model guesses the language, the tone and the facts: generic text and invented objectives
+* **Good**: role, source, language, tone, length, and what to do when information is missing: a draft you can check
+
+## More bad and good prompts
+
+| Task | Bad prompt | Better prompt |
+|:----------|:-----------------------|:-------------------------------------------|
+| Summary | "Summarise this." | "Summarise in 3 points: problem, demand, deadline. Numbered list." |
+| Figures | "What do the numbers say?" | "Count the requests per service. Table, with the row ids you used. NOT FOUND if unsure." |
+| Check | "Is it correct?" | "List every claim, with the line of the source that proves it, or NOT FOUND." |
+
+* A bad prompt is not rude, only vague: the model fills the gaps with **plausible** text
+
+## Patterns that make prompts work
+
+* **Delimiters**: put your text between markers (`"""` or `---`) so the model never mixes your text with the instructions
+* **Examples** (few-shot): show one or two good answers; the model copies the pattern
+* **Output format**: ask for a table, a list, or Markdown when the result goes to another tool
+* **Constraints**: "do not invent", "write MISSING when the document does not say" — say what to do when it does not know
+* **Step by step**: for a hard task, ask for the plan first, then run it
+
+## Prompting is iterating
+
+* The first answer is a draft: say **what is wrong**, not "try again"
+* Change **one thing** per round, so you learn what worked
+* Keep the prompts that worked: that is your **prompt library** (page 1 at the end of today)
+* When a prompt grows long and you reuse it, it becomes a **skill**; when you repeat the same rules, they become **hints**
+
+# Limitations
 
 ## Why models invent — and where it bites
 
-* Plausible is not true: no fact database inside the model
-* **Multi-document work raises the risk**: repetition and conflicting sources confuse the model
-  (documented in research on multi-document summarization)
-* Dangerous zones: numbers, dates, names, legal references, quotations
+* The model only predicts **plausible** text — not **true** text
+* No fact database inside: truth is statistical, not verified
+* Hallucination is a *feature of the mechanism*, not a bug to patch away
+* Dangerous zones: **numbers, dates, names, legal references, quotations**
+* Why they guess (OpenAI, 2025): a guess is **rewarded** more than "I do not know"
 
-## Detection: the institutional checklist
+## What gets invented most
 
-* Ask for **quotations** from the source; open and compare
-* Ground the answer: give the document, ask *only from it*
-* Cross-check numbers against the original table — never trust a re-typed figure
+| Zone | Typical failure |
+|:---------------------------------------|:-------------------------------------------------------|
+| Citations, articles, authors | plausible but non-existent titles |
+| Laws and decrees | wrong numbers, invented articles |
+| Numbers and dates | confident, wrong |
+| Names and roles | people who never existed |
+| Your own service | it does not know you; it fills the gaps |
 
-# Confidentiality and the law
+## The Turing test and the Chinese room
+
+* **Turing (1950)**: can a machine hold a conversation a judge cannot tell from a human's? It tests **imitation**, not understanding
+* **Searle (1980), the Chinese room**: a person with a rulebook returns perfect Chinese answers **without understanding**
+* **2025**: GPT-4.5 with a persona was judged human **73%** of the time, more than the real human
+* So fluent and human-like says **nothing about truth**: that is why we verify
+
+## A model does not know how it knows
+
+* Large models are **fairly well calibrated** when the question is in the right format (Kadavath et al., 2022)
+* But they **cannot reliably report** how they produced an answer: in a 2026 test of eight open models, none noticed its own computation had been altered
+* Conversation alone cannot tell **introspection** from a plausible story: the model gives you an explanation, **not necessarily the real one**
+* Rule: never trust "I checked" from a model; **you** check
+
+## Catching a hallucination
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.1cm}
+  \node[uni=cblue] (a) {Ask for\\ \textbf{sources}};
+  \node[uni=corange, right=4mm of a] (b) {Open and\\ \textbf{check} them};
+  \node[uni=cgreen, right=4mm of b] (c) {Give the\\ \textbf{document}};
+  \node[uni=cred, right=4mm of c] (d) {Human\\ \textbf{decides}};
+  \draw[arc] (a) -- (b); \draw[arc] (b) -- (c); \draw[arc] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+```
+<!-- defines: ground -->* **Grounded** answers: put the text in the prompt and ask about *it*; "trust, but verify"
+
+## Grounding demo — Situation: ask about the department
+
+* A quick question, answered by the **local model** (fast, but small)
+* Same question twice: without the file, then with the file in the prompt
+* Question: *What did the department execute in 2026, and what are the top deviations?*
+
+## Grounding demo — Without the document
+
+> The department executed around **48 150 €** of its budget (86.8 %), with the largest deviation in training…
+
+* Real answer of the local model without the file: fluent, confident, **the totals are invented**
+
+## Grounding demo — With the document
+
+> Total budget **48 500 €**, total executed **40 790 €** — an execution rate of **84.1 %**. The largest deviations are in equipment (…) and training (…)
+
+* Same model; the difference is the **context** — the file `execution_2026.csv` you give it
+
+## Grounding demo — What to take home
+
+| | Ungrounded | Grounded |
+|:---------------|:------------------------------------|:-----------------------------------------|
+| Source | the model's memory | the document in the prompt |
+| Risk | invents with confidence | stays close to the text |
+| Your check | every sentence | the quoted passages |
+
+## When it bites hardest: many documents
+
+* Real work = many sources: activity sheets, budgets, minutes
+* Summaries over many documents were up to **75 % invented** (Belém 2025, NAACL)
+* The errors grew toward the **end** of the text
+* Why: the sources conflict — the model confuses itself
+* Lesson: **more documents do not mean better** — ground in real documents, then check
+
+## Context rot: the start can fade
+
+![Correct card after more text, with look-alike cards (four tries per point)](plots/01/d1_memory_curve.pdf){width=66%}
+
+* The secret card of the warm-up, buried under notes: the model keeps it while the window holds
+* **Context rot** (Chroma, 2025): all 18 models tested degrade as the input grows
+
+## When the start is cut, it invents
+
+![Share of answers that name a card that was never given (the first turns were removed)](plots/01/d1_memory_dropped.pdf){width=90%}
+
+* Long sessions are cut at the limit; weak models then **fill the gap** instead of saying "I do not know"
+* Rule: start a **new chat** for each task and paste the facts again
+
+## The chat history is just text
+
+| Turn | What the model wrote | What the next turn sees |
+|:-------------|:--------------------------------|:------------------------------------------------|
+| 1 | 5 objectives of a plan | the same 5 objectives |
+| 2 | "Objective 3: ..." (original) | **our** objective 3, written by someone else |
+
+* At every turn the program sends the **whole history** again; the model cannot tell which turns it wrote
+* Whoever controls the history (a plug-in, a shared chat, a pasted "conversation") controls the assistant
+
+## Context poisoning: what to do
+
+* **Prompt injection** acts in one session; **context or memory poisoning** stays in what the system keeps (history, summaries, a document store) and corrupts later answers
+* Keep untrusted text (web pages, e-mails, pasted "conversations") **apart from instructions**
+* An agent that reads a file or a page can be told what to do by it: **approve** what it runs
+* Reset: a **new chat** removes a poisoned history; check what a "memory" feature has stored
+
+# Privacy and safe use
 
 ## What never goes into a public tool
 
-* Unpublished internal documents, personal data (names, IDs, evaluations)
-* Draft strategic decisions before they are approved
-* Use **institutional** accounts and tools approved by the University
+* Unpublished documents, personal data, draft decisions
+* Contracts, tenders, papers on legal hold
+* Anything you would not leave printed in a café
+* Rule of the course: **synthetic data only** — exercises are fictional
 
-## GDPR and the EU AI Act
+## A traffic light for your data
 
-* **GDPR**: personal data — purpose, minimization, legal basis
-* **EU AI Act, Art. 50**: transparency duties apply from **2 August 2026** — during this course:
-  mark AI-generated content; users must know when they interact with AI
-* For UA documents: state AI assistance per the University's rules
+| | Data | Rule |
+|:-----|:---------------------------------------------------------|:-------------------------------|
+| `\textcolor{cred}{\rule{1.2ex}{1.2ex}}`{=latex} | personal data, contracts, prices, health, passwords | **never** in a public tool |
+| `\textcolor{corange}{\rule{1.2ex}{1.2ex}}`{=latex} | internal text without names (a template, a procedure) | institutional account only |
+| `\textcolor{cgreen}{\rule{1.2ex}{1.2ex}}`{=latex} | public text, your own writing, synthetic data | free to use |
 
-# Practice
+## GDPR in one slide
 
-## First task with the assistant
+| Principle | In practice with AI |
+|:-----------------------------|:-----------------------------------------------------------------|
+| Purpose | data only for the task you started |
+| Minimisation | names and numbers you do not need: out |
+| Legal basis | a person's data is not yours to paste |
+| Responsibility | the institution, and you, answer for it |
+| Automated decisions (Art. 22) | a **human must be meaningfully involved** |
 
-* Give goose a synthetic activity list and ask for a structured plan outline
-* Break the outline on purpose: ask for objectives — then verify them against the source
-* Write down one prompt that worked: **page 1 of your prompt library**
+* Art. 22: a decision that affects a person must not rest on the model alone
+* Our documents: **names and ID numbers out**, synthetic values in
+
+## The EU AI Act: what applies today
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[x=1.0cm]
+  \draw[thick, ->] (0,0) -- (10.0,0);
+  \foreach \x/\l/\c in {0.5/{2 Feb 2025\\ bans, AI literacy}/cblue, 2.2/{2 Aug 2025\\ general-purpose models}/cblue, 3.9/{2 Aug 2026\\ transparency}/cgreen, 5.6/{2 Dec 2026\\ new ban, marking}/corange, 7.5/{2 Dec 2027\\ high risk (Annex III)}/cred, 9.4/{2 Aug 2028\\ high risk (Annex I)}/cred} {
+    \fill[\c] (\x,0) circle (2.5pt);
+    \node[note, text width=1.6cm, above=3pt] at (\x,0.1) {\l};
+  }
+  \node[note] at (4.75,-0.5) {today (Nov 2026)};
+  \draw[dashed] (4.75,-0.25) -- (4.75,0.0);
+\end{tikzpicture}
+\end{center}
+```
+<!-- defines: ai literacy -->* **AI literacy** (Art. 4, since Feb 2025): organisations must take measures to support it — **this course is that measure**
+* **Since 2 Aug 2026** (Art. 50): people must be told they are talking to AI, and AI-generated content must be identifiable
+* The high-risk rules (hiring, credit, education, ...) now start **2 Dec 2027**; AI inside regulated products, **2 Aug 2028**
+
+## Article 50, in practice
+
+* **Art. 50(1)**: people must know they talk to an AI system
+* **Art. 50(2)**: AI-made audio, image and text must be **marked**
+* The **Digital Omnibus on AI** (Regulation (EU) 2026/1744, in force 27 July 2026) moved some duties: generative systems already on the market have until **2 Dec 2026** to mark synthetic content
+* Sanctions: up to **€15 million or 3 %** of turnover. The daily reason: honesty
+* UA documents: state AI assistance per the University's rules
+
+## AI literacy, audit and your trail at the desk
+
+* **AI literacy** (Art. 4, Feb 2025) is the duty; this course is the measure
+* An **audit** checks, with **evidence**, that a system does what it claims
+* One evidence base serves all frameworks: risk assessments, test results, logs
+
+| Keep | Why |
+|:-----------------------------------------------------|:-----------------------------------------|
+| which tool and model | to know what produced the text |
+| the prompt and the sources you gave | to repeat or defend the result |
+| what you checked, and who | evidence of human oversight |
+| a note when text is AI-assisted | transparency toward the reader |
+
+* Ten minutes of notes now is the evidence an audit asks for later
+
+## What this means for you
+
+| Duty | Who | Example |
+|:------------------------------|:---------------------------|:------------------------------------|
+| AI literacy | the institution, for staff using AI | this course |
+| Transparency | you | tell the reader the text was AI-assisted |
+| Human oversight | you | nothing leaves the service unchecked |
+| High-risk systems (hiring, credit) | provider and user | later: December 2027 |
+
+* Framing and awareness, **not legal advice**
+
+# Use cases
+
+## How we solve a use case
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.5cm}
+  \node[uni=cblue] (a) {1 Situation\\ file + task};
+  \node[uni=corange, right=4mm of a] (b) {2 Prompt\\ role, context, task, format};
+  \node[uni=cgreen, right=4mm of b] (c) {3 Result\\ read it};
+  \node[uni=cred, right=4mm of c] (d) {4 Check\\ source};
+\end{tikzpicture}
+\end{center}
+```
+* I do each step live in **goose** with the local model: follow on the slide, repeat later at your desk
+
+## Use case 1 — Situation: a service e-mail in your inbox
+
+* Monday, 08h50. A client e-mail arrived; the boss wants to know **what it says**, in a minute
+* File: `synthetic_data/client_email.md`: order 8902, 4 boxes of item 7120 missing, line stopped, demand by Thursday
+* Goal: **three points** — the problem, the demand, the deadline
+
+## Use case 1 — Step 1: write the prompt
+
+| Part | Our prompt |
+|:------------------|:----------------------------------------------------------------------------|
+| **Role** | (set once in goose: you support a planning officer) |
+| **Context** | the e-mail text, pasted below the prompt |
+| **Task** | summarize in 3 points: problem, demand, deadline |
+| **Format** | numbered list, English |
+
+* One task, one format: the more precise the request, the less the model guesses
+
+## Use case 1 — Step 2: the result
+
+> 1. **Problem:** The client received a third incomplete order this month; in order 8902, 4 boxes of item 7120 were missing, causing an assembly line to stop for a whole morning.
+> 2. **Client demand:** A written explanation and a firm date for delivery of the missing items.
+> 3. **Deadline:** The response is required by Thursday.
+
+* Real output of the model (`gemma4-it:e2b`) in goose
+
+## Use case 1 — Step 3: check against the source
+
+| Claim in the summary | Found in the e-mail? |
+|:-----------------------------------------------------|:----------------------------------------:|
+| third incomplete delivery this month | yes: "third time this month" |
+| order 8902, 4 boxes of item 7120 | yes, same numbers |
+| line stopped for a whole morning | yes |
+| deadline Thursday | yes: "by Thursday" |
+
+* Four checks, one minute: **numbers and dates first**
+
+## Use case 2 — Situation: now answer the client
+
+* The boss: "reply today, propose a meeting next week, **promise nothing**"
+* Same file; goal: a **draft reply in European Portuguese**, professional tone, max 120 words
+* Constraint in the prompt: *do not make commercial commitments*
+
+## Use case 2 — Step 1: first draft
+
+> Exmo. Sr. / Exma. Sra., Agradecemos a sua comunicação e lamentamos o incómodo causado pela situação descrita. Para tratar do assunto com a devida atenção, proponho uma reunião na próxima semana. Poderá indicar a data e a hora que melhor lhe convierem. […] Com os melhores cumprimentos, [O seu nome]
+
+* Good tone, but vague: no dates, no contact person, no reference to the order
+
+## Use case 2 — Step 2: improve with one more prompt
+
+* Say what is **wrong**, not "try again": *"More formal; propose Tuesday 24 Nov 10:00 or Wednesday 25 Nov 15:00; contact: Carla Sousa, administrative support."*
+* Give the facts it must use — a model cannot know your calendar
+* Keep what worked: iteration beats a perfect first prompt
+
+## Use case 2 — Step 3: second draft
+
+> […] Acusamos o recebimento da sua comunicação relativa à encomenda 8902 e à falta de 4 caixas do artigo 7120. […] Propomos uma reunião na próxima semana, com a Carla Sousa, do apoio administrativo. Opções: terça-feira, 24 de novembro, às 10h00, ou quarta-feira, 25 de novembro, às 15h00. Esta reunião não constitui compromisso comercial. […]
+
+## Use case 2 — Step 4: validate the facts and check before sending
+
+* The draft mentions a **date, an order, a person**: check each against the source
+* Prompt: *"List every checkable fact. For each, give the passage of the e-mail, or write NOT FOUND."*
+* Open the file yourself: a passage that does not exist is the classic invention
+
+| Check | Source | OK? |
+|:---------------------------------|:-------------------|:-----------:|
+| order 8902, item 7120, 4 boxes | client e-mail | yes |
+| dates and times | calendar | yes |
+| no promise of compensation | prompt rule | yes |
+| signature | **placeholder** | you fill it |
+
+## Use case 3 — Situation: from notes to a document
+
+* After a meeting you have **rough minutes** (`synthetic_data/meeting_minutes.md`) and the boss wants a **proper report** and a **one-paragraph summary** by lunch
+* Goal: a clean Markdown report, converted to **Word and PDF**, plus a summary of the work
+* Tools: **pandoc** (converts Markdown to Word or PDF) and **CREPE** (builds reports, decks and workbooks from Markdown); the agent runs them, **you approve**
+
+## Use case 3 — Step 1: structure the notes
+
+| Part | Our prompt |
+|:------------------|:----------------------------------------------------------------------------|
+| **Role** | you write reports for a manager |
+| **Context** | the minutes, between `---` markers |
+| **Task** | write a report: decisions, actions (owner, date), open questions |
+| **Format** | Markdown with headings and one table; write MISSING when the minutes do not say |
+
+* The real result is checked against the minutes in step 3
+
+## Use case 3 — Step 2: make the document
+
+* Prompt: *"Save the report as `report.md`, then convert it to Word and PDF with pandoc."*
+* The agent proposes a command such as `pandoc report.md -o report.docx` — **you read it and approve**
+* The same Markdown can become a **PDF, a slide deck or a workbook** with CREPE
+* Why Markdown: one source, many formats, no manual re-formatting
+
+## Use case 3 — Step 3: summarise the work and check it
+
+* Second prompt: *"Write a 5-line summary of the work done today: what was produced, where the files are, what is still open."*
+* The summary of the **work** (not only of the meeting) becomes the hand-over note
+* Check against the minutes: every **name, date and number** must be in the source; open each file once
+* Keep the two prompts: next time it is one click — that is a **skill**
+
+# Live demo
+
+## Your trainer's setup: goose on a local NPU
+
+* **goose** (GUI) driving **gemma4-it:e2b** on the machine's NPU (FastFlowLM)
+* The model never leaves this laptop: a good example of a local, private setup
+* Watch what matters: the agent **deciding** which tool to call, and its **plan**
+* And watch how it fails: the same model, a vaguer prompt
+
+## DEMO D1: a first structured outline
+
+* Give goose the synthetic activity list; ask for a **structured plan outline**
+* Then break it on purpose: ask for objectives — and **verify them against the source**
+* Note the difference between *fluent* and *supported by the source*
+
+## DEMO D2: the model does not remember
+
+![Memory test: correct card while the window holds, refusal once the turns are cut](plots/01/d1_memory_curve.pdf){width=48%}
+
+## The demo, step by step
+
+* Start a new conversation; give it three facts
+* Start a **second** conversation: ask for the facts again — it does not know them
+* Lesson: the context window is the only memory; your documents must travel with the task
+
+# Practice and close
+
+## Page 1 of your prompt library
+
+| Task | Prompt that worked | One change that made it better |
+|:-------------------|:------------------------------------------|:-------------------------------|
+| Summarize an e-mail | "Summarize in 3 points: problem, demand, deadline" | ask for numbers and dates |
+| Outline a plan | "5 sections from the activity list, MISSING if not said" | give the document, not memory |
+
+* Write **your own** two lines before leaving; we use them in Session 2
+
+## First task with the assistant (next session)
+
+* You will do what you just watched: outline a plan from a synthetic activity list
+* Prepare: write down one prompt that worked — **page 1 of your prompt library**
+* Bring one real (non-confidential) task from your service on Tuesday
+
+## What you take home
+
+| You leave with | Today | Later sessions |
+|:-----------------|:--------------------------------------------------|:---------------------------|
+| **Mental model** | tokens, attention, plausible is not true | use it to predict failures |
+| **Prompts** | anatomy, patterns, your first library page | refine and test |
+| **Rules** | synthetic data, verify, disclose | apply in every exercise |
+| **Checklist** | grounding, quotations, numbers | build your own |
+
+* A checklist: grounding, quotations, numbers — build your own as we go
+
+## What to remember
+
+* An LLM predicts **plausible** text: it is fluent, not truthful
+* Put the **document** in the prompt; check **numbers, names, dates**
+* Synthetic or anonymised data in public tools; institutional account first
+* Agents can **act** — and fail: boundaries, approval, verification
+* Next session (25 Nov, room 10.3.5, DEGEIT): from chat to **agent** — outlines, prompts, connections

@@ -1,0 +1,12 @@
+{
+  "total_budget": 48500,
+  "total_executed": 40790,
+  "execution_rate": 0.841,
+  "top_deviations": [
+    "Rooms with new projection",
+    "Internal training (4 sessions)"
+  ],
+  "n_done": 4,
+  "n_rows": 8,
+  "section_chars": 1762
+}

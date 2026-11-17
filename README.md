@@ -18,9 +18,9 @@ Practice is light and fast: **no code, no logic** — the goose desktop app, eve
 FORGE-style hints and skills, and crepe MCP as the extension example. Each session ends with a
 deliverable the trainee keeps.
 
-## 2. Syllabus (6 sessions × 3 h = 18 h)
+## 2. Syllabus (5 sessions = 18 h)
 
-Dates (per group calendar): 23/11, 25/11, 02/12, 09/12, 16/12/2026 + one session to schedule.
+Dates (per group calendar): 23/11, 25/11, 02/12, 09/12 (09h30–13h00) and 16/12 (09h00–13h00), 2026.
 
 | # | Session | Topics | Deliverable |
 |:-:|:--|:--|:--|
@@ -28,10 +28,9 @@ Dates (per group calendar): 23/11, 25/11, 02/12, 09/12, 16/12/2026 + one session
 | 02 | Structuring documents and activity plans | Outline-guided drafting (research: explicit outlines improve LLM output); brainstorming structures; objectives and strategic alignment; **goose GUI**: hints and skills (FORGE) | Plan skeleton with AI-assisted objectives |
 | 03 | Data analysis for reports | From raw tables to narrative: asking questions of data, extraction, synthesis; Markdown and Pandoc as the production pipeline (goose + crepe MCP) | Data-to-narrative section with the prompts used |
 | 04 | Multi-source summarization and synthesis | Consolidating contributions; consistency conflicts; hallucination risk in multi-document work; grounded answers (RAG/CAG) | Synthesis of 3+ synthetic contributions |
-| 05 | Review, style and fact-checking | Tone and register for institutional documents; AI-assisted revision; verification checklist: consistency, facts, sources; planted-error exercise | Reviewed and verified report draft |
-| 06 | Final practical project | End-to-end draft of a plan or report with AI support; presentation and peer discussion | Final draft (assessed, 0–20) |
+| 05 | Review loop, verification and the final project (16 Dec, 4 h) | Tone and register for institutional documents; AI-assisted revision; verification checklist: consistency, facts, sources; planted-error exercise; end-to-end final practical project: draft of a plan or report with AI support, presentation and peer discussion | Reviewed and verified report draft; final draft (assessed, 0–20) |
 
-Evaluation: quality of the final plan/report draft (rubric in `grelhas/grelha_projeto.md`).
+Evaluation: quality of the final plan/report draft (rubric in `rubrics/project_rubric.md`).
 
 ## 3. Repository layout
 
@@ -40,9 +39,10 @@ apapr
 ├── Makefile / Makefile.inc   pandoc-beamer build (faa layout)
 ├── slides/                   one deck per session, make slides/NN_name.pdf
 ├── demos/                    GUI-only trainer demos (goose desktop app)
-├── dados_sinteticos/         synthetic UA-like documents and tables
-├── grelhas/                  rubrics and checklists
-└── assets/                   figures, logos
+├── notebooks/                per-session demo notebooks (percent sources + built .ipynb)
+├── synthetic_data/           synthetic UA-like documents and tables
+├── rubrics/                  rubrics and checklists
+└── assets/                   figures, logos, saved results
 ```
 
 ## 4. Building the slides
@@ -52,7 +52,23 @@ make 01_foundations.pdf -C slides   # one deck
 make                                # everything (see build.log)
 ```
 
-## 5. License
+## 5. Demo notebooks (FLM stack)
+
+The slide plots and numbers come from the notebooks in `notebooks/01-foundations/`,
+`notebooks/02-structuring/`, `notebooks/03-data-analysis/`, `notebooks/04-synthesis/`
+and `notebooks/05-review/` (one folder per session; the final project is part of session 05)
+(embeddings, memory experiments on the local models). They need the FLM stack up:
+
+```bash
+make flm-up && make venv            # local models + Python environment
+make run-notebooks                  # live demo mode (about 2 minutes)
+make run-notebooks-full             # full sweep: refreshes slide plots and saved results
+```
+
+Notebook outputs go to `/tmp/apapr-nb`; slide plots are written to
+`assets/figures/plots/01/` and the numbers to `assets/results/`.
+
+## 6. License
 
 Code and materials: MIT License — see [LICENSE](LICENSE).
 Slides and handouts © Mário Antunes.
