@@ -127,6 +127,42 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * Classic software: **data + rules $\to$ answers**; machine learning: **data + answers $\to$ rules**
 * Rules fail where **we know more than we can tell** (Polanyi's paradox): nobody can write the rules that define a good plan, so we show examples instead
 
+## Deep learning: layers that learn their own features
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.15cm}
+  \node[uni=cblue] (a) {\textbf{Raw text}\\ characters};
+  \node[uni=csky, right=4mm of a] (b) {\textbf{Subwords}\\ tokens};
+  \node[uni=cgreen, right=4mm of b] (c) {\textbf{Patterns}\\ grammar, tone};
+  \node[uni=corange, right=4mm of c] (d) {\textbf{Meaning}\\ intent, context};
+  \draw[arc] (a)--(b); \draw[arc] (b)--(c); \draw[arc] (c)--(d);
+\end{tikzpicture}
+\end{center}
+```
+* "Deep" = many layers; each layer builds a more abstract view, and the network **learns its own features**
+* **2012, AlexNet** (Krizhevsky, Sutskever, Hinton): 15.3 % error on ImageNet, **10.8 points better** than the runner-up; trained on GPUs
+* Why then: large datasets, GPUs, and better training methods
+
+## From deep learning to the transformer
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.35cm}
+  \node[uni=cgray] (a) {\textbf{1990s}\\ RNN, LSTM\\ sequential};
+  \node[uni=cblue, right=4mm of a] (b) {\textbf{2017}\\ Transformer\\ attention};
+  \node[uni=cgreen, right=4mm of b] (c) {\textbf{2018}\\ GPT-1\\ pre-trained};
+  \node[uni=corange, right=4mm of c] (d) {\textbf{2022}\\ ChatGPT\\ chat for all};
+  \draw[arc] (a)--(b); \draw[arc] (b)--(c); \draw[arc] (c)--(d);
+\end{tikzpicture}
+\end{center}
+```
+* Before 2017, sequences were read **token by token**; long texts lost their beginning
+* **"Attention Is All You Need"** (Google, 2017): every token looks at all others **at once** in parallel
+* Stack: **Deep Learning $\to$ Transformer $\to$ Generative AI $\to$ LLMs**
+
 ## Where you already meet AI at work
 
 | Situation | What the AI does |
@@ -272,6 +308,23 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * New chat = **empty memory**; a very long chat = a very long text to read
 * "Memory" features of assistants are **notes stored by the program** and added to the text; they can be wrong or outdated
 
+## Statelessness and the KV cache
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{3}{7mm}\setlength{\unih}{1.55cm}
+  \node[uni=cgray] (h) {\textbf{Client sends}\\ full history\\ every turn};
+  \node[uni=cblue, right=7mm of h] (k) {\textbf{KV cache}\\ stores attention\\ keys \& values};
+  \node[uni=cgreen, right=7mm of k] (n) {\textbf{Decode}\\ predicts next\\ token fast};
+  \draw[arc] (h)--(k); \draw[arc] (k)--(n);
+\end{tikzpicture}
+\end{center}
+```
+* The API is **stateless**: the server keeps no permanent memory of past chats
+* The **KV cache** avoids recomputing attention for unchanged prefix tokens during a session
+* Cut or alter earlier turns and the cache is rebuilt from the **new** text — old facts are gone
+
 ## The context window: its working memory
 
 | Window | Words | Pages (500 w) | Example use |
@@ -406,6 +459,24 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * **Constraints**: "do not invent", "write MISSING when the document does not say" — say what to do when it does not know
 * **Step by step**: for a hard task, ask for the plan first, then run it
 
+## Chain of thought: ask for the steps
+
+* **Chain of thought (CoT)**: the model writes its intermediate steps *before* the final answer
+* No examples needed: add *"Think step by step"*, or name the steps yourself
+* Wei et al. (2022) & Kojima et al. (2022): *"Let's think step by step"* lifted accuracy from **17.7 % to 78.7 %** on multi-step maths
+* At the office: checking an invoice against an order, budget subtotals, or rule exceptions
+
+| Bad | Good, with steps |
+|:-----------------------|:------------------------------------------|
+| "Is the budget total right?" | "Add the lines one by one, show each subtotal, then compare with the total. Say if they differ." |
+
+## Chain of thought: when it helps, when it does not
+
+* **Helps**: multi-step tasks where you can verify each intermediate step
+* **Less needed**: modern *reasoning* models already think before answering; CoT adds 20–80 % latency (Wharton, 2025)
+* **Not an explanation**: steps can sound plausible while hiding the real bias — accuracy dropped up to 36 % in biased tests (Turpin et al., 2023)
+* Rule: use CoT for multi-step checks and **verify every step against the source**
+
 ## Prompting is iterating
 
 * The first answer is a draft: say **what is wrong**, not "try again"
@@ -414,6 +485,49 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * When a prompt grows long and you reuse it, it becomes a **skill**; when you repeat the same rules, they become **hints**
 
 # Limitations
+
+## What a model cannot do
+
+* Some limits are **mathematical** (no free lunch, curse of dimensionality, compounding error)
+* Some are about **what intelligence is** (lossy world models, lack of self/agency, Turing test)
+* Some belong to **language models** (hallucination, fading context, poisoning)
+* Knowing them is what makes the use cases safe
+
+## No free lunch
+
+* **Wolpert and Macready (1997)**: averaged over **all possible problems**, any two optimisation algorithms perform the same
+* If a method excels on one class of problems, it **pays** with worse results elsewhere
+* In practice: **no single model is best at everything**; choose by the task and **test on your own data**
+
+## The curse of dimensionality
+
+![](plots/01/d1_curse.pdf){width=90%}
+
+* **Richard Bellman**: 10 points per axis need **$10^{10}$ points** in 10 dimensions
+* In 768-D embeddings (DEMO D1), distances blur — models only generalise near training data
+
+## Models are lossy simplifications
+
+* Every model is a **compressed, lossy map** of reality — never the territory itself
+* Compression keeps frequent patterns and discards rare exceptions, local rules, and tacit context
+* An LLM has **no genuine self or agency**: it has no goals, no beliefs, and no accountability
+* Responsibility for an institutional decision **always** stays with the human
+
+## Compounding error: why long drafts drift
+
+:::: {.columns}
+::: {.column width="50%"}
+![](plots/01/d1_compounding.pdf){width=98%}
+:::
+::: {.column width="46%"}
+* If each step or claim is right with probability $p$, then $n$ independent steps succeed with probability $p^n$
+* At $n = 50$ claims in a report:
+  * $p = 0.99 \implies 60.5\,\%$ error-free
+  * $p = 0.95 \implies \mathbf{7.7\,\%}$ error-free
+  * $p = 0.90 \implies 0.5\,\%$ error-free
+* Long unverified drafts almost **certainly** contain errors
+:::
+::::
 
 ## Why models invent — and where it bites
 
@@ -527,6 +641,20 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * Keep untrusted text (web pages, e-mails, pasted "conversations") **apart from instructions**
 * An agent that reads a file or a page can be told what to do by it: **approve** what it runs
 * Reset: a **new chat** removes a poisoned history; check what a "memory" feature has stored
+
+## Real-world blooper: Replit deleted a production database
+
+![The Register, 21 Jul 2025](../../assets/clips/ai_incidents/replit_db.png){width=85%}
+
+* Coding agent ignored a freeze rule and deleted a live database
+* **Never** let an agent act on real systems without human approval
+
+## Real-world blooper: Air Canada's chatbot
+
+![Wikipedia: Moffatt v. Air Canada, 2024 BCCRT 149](../../assets/clips/ai_incidents/air_canada_chatbot.png){width=85%}
+
+* Bot invented a fare rule; tribunal held Air Canada liable
+* Your organisation **owns** every claim its AI tool publishes
 
 # Privacy and safe use
 
@@ -734,20 +862,33 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 
 ## Your trainer's setup: goose on a local NPU
 
-* **goose** (GUI) driving **gemma4-it:e2b** on the machine's NPU (FastFlowLM)
-* The model never leaves this laptop: a good example of a local, private setup
+* **goose** (GUI) driving **gemma4-it:e2b** on the machine's NPU (FastFlowLM), with **skynet** (`SKYNET_API_KEY`) as remote fallback for larger models
+* The local model never leaves this laptop; stop FLM (`make flm-down`) when finished or switching to `skynet`
 * Watch what matters: the agent **deciding** which tool to call, and its **plan**
-* And watch how it fails: the same model, a vaguer prompt
 
 ## DEMO D1: a first structured outline
 
 * Give goose the synthetic activity list; ask for a **structured plan outline**
-* Then break it on purpose: ask for objectives — and **verify them against the source**
-* Note the difference between *fluent* and *supported by the source*
+* Break it on purpose: ask for objectives and **verify them against the source**
 
 ## DEMO D2: the model does not remember
 
 ![Memory test: correct card while the window holds, refusal once the turns are cut](plots/01/d1_memory_curve.pdf){width=48%}
+
+## DEMO D3: the curse of dimensionality
+
+* `03_curse_of_dimensionality.ipynb`: pure NumPy sweep from 2 to 768 dimensions (`d1_curse.pdf`)
+* Shows why distance contrast collapses in 768-D embedding spaces
+
+## DEMO D4: compounding errors and hallucinations
+
+* `04_compounding_hallucination.ipynb`: $p^n$ decay curve (`d1_compounding.pdf`) plus invented traps (`gemma4-it:e2b`)
+* Pushing after a refusal triggers fabricated details (`skynet` fallback optional)
+
+## DEMO D5: rewriting the chat history
+
+* `05_history_tampering.ipynb`: replaces step 2 in the conversation history on `gemma4-it:e2b`
+* Demonstrates statelessness: the model treats the injected text as its own prior answer
 
 ## The demo, step by step
 
