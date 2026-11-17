@@ -114,6 +114,13 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * The 1954 Georgetown–IBM demonstration translated **49 sentences** with a **250-word** vocabulary — and made headlines
 * Lesson: **hype, then disappointment**; the term "AI winter" was coined in 1984 as a warning
 
+## Hype cycles and recurring failure modes
+
+* **1950s–70s (Symbolic AI):** hand-coded rules worked on toy puzzles but broke on ambiguous everyday language
+* **1980s (Expert Systems):** thousands of `if-then` rules became unmaintainable when policies changed
+* **Moravec's paradox:** tasks easy for humans (reading messy e-mails, common sense) were hardest for early AI
+* **Today's risk:** mistaking fluent prose for understanding — the same hype cycle returns if we skip verification
+
 ## Rules versus learning
 
 <!-- defines: good -->| | Classic software | Machine learning |
@@ -162,6 +169,30 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * Before 2017, sequences were read **token by token**; long texts lost their beginning
 * **"Attention Is All You Need"** (Google, 2017): every token looks at all others **at once** in parallel
 * Stack: **Deep Learning $\to$ Transformer $\to$ Generative AI $\to$ LLMs**
+
+## Discriminative versus generative AI
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{2}{8mm}\setlength{\unih}{1.6cm}
+  \node[uni=cblue] (d) {\textbf{Discriminative AI}\\ predicts a label or score\\ e.g. spam / not spam};
+  \node[uni=cgreen, right=8mm of d] (g) {\textbf{Generative AI}\\ produces new sequences\\ e.g. draft plans, tables};
+\end{tikzpicture}
+\end{center}
+```
+* Discriminative models draw boundaries between known categories
+* Generative models learn text patterns to write new passages — and can invent fiction
+
+## Model sizes: tiny, small, large
+
+| Tier | Parameters | Hardware | Typical role |
+|:-----------|:-----------|:---------------|:----------------------------------|
+| **Tiny** | 0.5B–3B | Laptop NPU/CPU | private on-device drafts (`gemma4-it:e2b`) |
+| **Small** | 7B–32B | Department GPU | stronger reasoning (`skynet` server) |
+| **Large** | 70B+ | Remote cluster | complex synthesis, highest fluency |
+
+* Larger models hold more world knowledge and follow complex instructions better — **all** tiers still hallucinate
 
 ## Where you already meet AI at work
 
@@ -238,6 +269,23 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * This is the "transformer" (2017): the idea that made today's models possible
 * It is why the model can keep a thread through a long document
 
+## The transformer: attention in one picture
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.45cm}
+  \node[uni=cblue] (t) {\textbf{Tokens}\\ + positions};
+  \node[uni=corange, right=4mm of t] (a) {\textbf{Self-attention}\\ Q, K, V weights};
+  \node[uni=cgreen, right=4mm of a] (f) {\textbf{Feed-forward}\\ layers ($\times N$)};
+  \node[uni=cpurple, right=4mm of f] (p) {\textbf{Next token}\\ probabilities};
+  \draw[arc] (t)--(a); \draw[arc] (a)--(f); \draw[arc] (f)--(p);
+\end{tikzpicture}
+\end{center}
+```
+* Each layer updates every token using **all** surrounding tokens
+* Dozens of stacked layers turn raw words into context-aware predictions
+
 ## The next word is a choice among probabilities
 
 ```{=latex}
@@ -256,6 +304,23 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * It **samples** from it: the same prompt can give different answers
 * Temperature controls the risk taken; lower means more repetitive
 * Rule: if a wording matters, **ask twice** and compare
+
+## Autoregressive generation: one token at a time
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{9.6cm}{3}{7mm}\setlength{\unih}{1.2cm}
+  \node[uni=cblue] (i) {\textbf{Prompt +}\\ generated text};
+  \node[uni=corange, right=7mm of i] (m) {\textbf{Transformer}\\ forward pass};
+  \node[uni=cgreen, right=7mm of m] (o) {\textbf{Sampled}\\ next token};
+  \draw[arc] (i)--(m); \draw[arc] (m)--(o);
+  \draw[arc] (o.south) -- ++(0,-0.45) -| node[note, below, pos=0.25] {appended to input} (i.south);
+\end{tikzpicture}
+\end{center}
+```
+* **Autoregressive** = each new token is fed back as input for the next step
+* Once the model writes an invented figure, later sentences treat that error as **fact** and build on it
 
 ## Training, step 1: learn from text
 
@@ -338,6 +403,17 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * Cut old messages and what they held is **gone**: "I do not know"
 * Rule: for a new task, **start a new conversation**
 
+## Memory strategies: working within the window
+
+| Strategy | When to use | Effect |
+|:------------------------|:--------------------------------|:-----------------------------------|
+| **Fresh chat per task** | switching topics or documents | clears stale noise and poison |
+| **Summarise & reset** | multi-hour drafting sessions | keeps key decisions, drops clutter |
+| **External documents** | citing figures, rules, tables | grounds answers in source files |
+| **Structure first** | long plans or annual reports | anchors every section before prose |
+
+* Never rely on a long chat's "memory": **keep your facts in files**
+
 ## Pause: what was the card?
 
 * Without scrolling back: **which card was it?**
@@ -387,6 +463,33 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * An agent can **read files, run commands, call tools** and repeat until the task is done — **you approve** each action
 * Plans and reports need files: this course uses an **agent** (goose)
 * Consequence: an agent can **act** on your machine — and make mistakes
+
+## Inside an agent loop: Thought, Action, Observation
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.35cm}
+  \node[uni=cblue] (g) {\textbf{Goal}\\ user request};
+  \node[uni=corange, right=4mm of g] (t) {\textbf{Plan}\\ model picks tool};
+  \node[uni=cred, right=4mm of t] (a) {\textbf{Approve}\\ human checks};
+  \node[uni=cgreen, right=4mm of a] (o) {\textbf{Observe}\\ tool result};
+  \draw[arc] (g)--(t); \draw[arc] (t)--(a); \draw[arc] (a)--(o);
+  \draw[arc] (o.south) -- ++(0,-0.45) -| node[note, below, pos=0.25] {repeat until done} (t.south);
+\end{tikzpicture}
+\end{center}
+```
+* **ReAct loop**: the model alternates between reasoning, calling a tool (file, shell, MCP), and reading the output
+* **Human-in-the-loop**: the approval step stops a wrong command before it touches real files
+
+## Chat interface versus autonomous agent
+
+| Aspect | Chat interface | Autonomous agent |
+|:------------------|:----------------------------------|:------------------------------------------|
+| **Execution** | single turn: text in, text out | multi-step loop until goal is met |
+| **Data access** | only what you paste into the box | reads local files, runs tools, calls MCP |
+| **Side effects** | none (copies text only) | can edit, delete, or send external data |
+| **Your role** | copy-paste and edit manually | **review and approve** every tool call |
 
 ## Check the live demo before you click
 
@@ -458,6 +561,16 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * **Output format**: ask for a table, a list, or Markdown when the result goes to another tool
 * **Constraints**: "do not invent", "write MISSING when the document does not say" — say what to do when it does not know
 * **Step by step**: for a hard task, ask for the plan first, then run it
+
+## Core prompting techniques at a glance
+
+| Technique | How it works | Best for |
+|:-------------------|:-------------------------------------|:----------------------------------|
+| **Zero-shot** | direct instruction, no examples | simple summaries, rewrites |
+| **Few-shot** | 1–3 input/output examples | matching an institutional format |
+| **Role + Rules** | persona, audience, `MISSING` rule | grounded drafting from files |
+| **Chain-of-Thought** | explicit intermediate steps | multi-step checks, budget totals |
+| **Critique & Revise** | ask the model to audit its draft | catching tone or gaps before review |
 
 ## Chain of thought: ask for the steps
 
@@ -655,6 +768,21 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 
 * Bot invented a fare rule; tribunal held Air Canada liable
 * Your organisation **owns** every claim its AI tool publishes
+
+## Real-world blooper: Mata v. Avianca
+
+![Wikipedia: Moffatt / Mata v. Avianca, Inc., SDNY 2023](../../assets/clips/ai_incidents/mata_avianca.png){width=85%}
+
+* Lawyers submitted six fake court cases invented by ChatGPT — and got fined **$5,000**
+* When asked to verify its own citations, the model **doubled down** and invented fake opinions
+
+## What these bloopers have in common
+
+| Incident | Root mechanism | APAPR rule |
+|:------------------------|:------------------------------------|:----------------------------------|
+| **Replit DB** (2025) | autonomous agent without approval | read and approve every tool action |
+| **Air Canada** (2024) | ungrounded chatbot claim | organisation is liable for outputs |
+| **Mata v. Avianca** (2023) | fabricated citations + self-check | **never** ask the model to verify itself |
 
 # Privacy and safe use
 
@@ -859,6 +987,16 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * Keep the two prompts: next time it is one click — that is a **skill**
 
 # Live demo
+
+## Live demos: map to today's concepts
+
+| Demo | Notebook | Concept demonstrated |
+|:------|:---------------------------------|:---------------------------------------|
+| **D1** | `01_embeddings.ipynb` | latent space & 768-D semantic grouping |
+| **D2** | `02_memory_loss.ipynb` | context window & "remember this card" |
+| **D3** | `03_curse_of_dimensionality.ipynb` | distance collapse in 768 dimensions |
+| **D4** | `04_compounding_hallucination.ipynb` | $p^n$ decay & trap questions (FLM/`skynet`) |
+| **D5** | `05_history_tampering.ipynb` | statelessness & history tampering |
 
 ## Your trainer's setup: goose on a local NPU
 
