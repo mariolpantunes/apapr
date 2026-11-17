@@ -771,18 +771,65 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 
 ## Real-world blooper: Mata v. Avianca
 
-![Wikipedia: Moffatt / Mata v. Avianca, Inc., SDNY 2023](../../assets/clips/ai_incidents/mata_avianca.png){width=85%}
+![Wikipedia: Mata v. Avianca, Inc., SDNY 2023](../../assets/clips/ai_incidents/mata_avianca.png){width=85%}
 
 * Lawyers submitted six fake court cases invented by ChatGPT — and got fined **$5,000**
 * When asked to verify its own citations, the model **doubled down** and invented fake opinions
 
-## What these bloopers have in common
+## Real-world blooper: NYC MyCity business chatbot
 
-| Incident | Root mechanism | APAPR rule |
-|:------------------------|:------------------------------------|:----------------------------------|
-| **Replit DB** (2025) | autonomous agent without approval | read and approve every tool action |
-| **Air Canada** (2024) | ungrounded chatbot claim | organisation is liable for outputs |
-| **Mata v. Avianca** (2023) | fabricated citations + self-check | **never** ask the model to verify itself |
+![The Markup, 29 Mar 2024](../../assets/clips/ai_incidents/nyc_mycity_chatbot.png){width=78%}
+
+* City chatbot told owners they could take workers' tips and refuse housing vouchers
+* Adding a "not legal advice" disclaimer did **not** stop harmful answers
+
+## Real-world blooper: DPD customer-service bot
+
+![The Register, 23 Jan 2024](../../assets/clips/ai_incidents/dpd_chatbot.png){width=85%}
+
+* Frustrated customer steered the bot into swearing and writing a poem calling DPD the worst courier
+* Unconstrained chat widgets inherit whatever framing the user injects
+
+## Real-world blooper: Chicago Sun-Times reading list
+
+![Poynter, May 2025](../../assets/clips/ai_incidents/chicago_suntimes_ai.png){width=85%}
+
+* Ten of fifteen summer books were **completely invented** — paired with real, famous authors
+* Unvetted AI text slipped past editorial review into national print
+
+## Real-world blooper: Google AI Overviews
+
+![Wikipedia: AI Overviews, May 2024](../../assets/clips/ai_incidents/ai_overviews_glue.png){width=85%}
+
+* Search summaries told users to put glue on pizza and eat rocks, pulling from Reddit jokes and satire
+* Retrieval without source quality checks amplifies internet noise
+
+## Real-world blooper: Samsung ChatGPT leak
+
+![MIT AI Incident Database, Mar 2023](../../assets/clips/ai_incidents/samsung_leak.png){width=85%}
+
+* Engineers pasted proprietary source code and meeting transcripts into a public chat tool
+* Inputs were retained on external servers — prompting an immediate corporate ban
+
+## Ten real-world bloopers: agents and chatbots
+
+| Incident | Failure mode | APAPR rule |
+|:----------------------------|:--------------------------------|:----------------------------------|
+| Replit DB (2025) | agent acted without approval | approve every tool action |
+| Air Canada (2024) | ungrounded policy claim | organisation owns AI outputs |
+| NYC MyCity (2024) | illegal guidance in production | ground in official rules |
+| DPD bot (2024) | prompt steering / jailbreak | constrain scope & monitor |
+| Chevy Tahoe (2023) | $1 car via prompt injection | separate untrusted input |
+
+## Ten real-world bloopers: citations, facts and leaks
+
+| Incident | Failure mode | APAPR rule |
+|:----------------------------|:--------------------------------|:----------------------------------|
+| Mata v. Avianca (2023) | fake citations + self-check | verify sources externally |
+| Sun-Times (2025) | fake titles, real authors | check every bibliography item |
+| AI Overviews (2024) | satire treated as fact | vet retrieved sources |
+| CNET Finance (2023) | 41/77 articles had math errors | check every number & formula |
+| Samsung leak (2023) | confidential data in public AI | synthetic data / local NPU only |
 
 # Privacy and safe use
 
