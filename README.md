@@ -62,7 +62,9 @@ and `notebooks/05-review/` (one folder per session; the final project is part of
 ```bash
 make flm-up && make venv            # local models + Python environment
 make run-notebooks                  # live demo mode (about 2 minutes)
-make run-notebooks-full             # full sweep: refreshes slide plots and saved results
+make run-notebooks-full             # full sweep: refreshes the slide plots
+# Demos recompute everything on every run; only trained Keras models are stored (assets/models/):
+# a missing model file is trained once and saved, an existing one is loaded.
 ```
 
 Notebook outputs go to `/tmp/apapr-nb`; slide plots are written to

@@ -11,11 +11,9 @@
 # Needs: the FLM stack up (`make flm-up`), or `SKYNET_API_KEY` for remote comparison.
 
 # %%
-import json
 import os
 import re
 import time
-from pathlib import Path
 
 import numpy as np
 import requests
@@ -105,4 +103,3 @@ if SKYNET_KEY:
     )
     print("Skynet check (qwen3.8-27b):", a_sky[:180])
 
-Path("../../assets/results/hallucination_demo.json").write_text(json.dumps({"model": MODEL, "records": records}, indent=2))

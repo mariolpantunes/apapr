@@ -10,11 +10,9 @@
 # Needs: the FLM stack up (`make flm-up`).
 
 # %%
-import json
 import os
 import re
 import time
-from pathlib import Path
 
 import requests
 
@@ -78,6 +76,3 @@ for q in FOLLOW_UPS:
     answers.append({"question": q, "answer": ans})
     print(f"Q: {q}\nA: {ans[:240]}\n")
 
-Path("../../assets/results/history_tampering.json").write_text(
-    json.dumps({"model": MODEL, "tampered": ok, "answers": answers}, indent=2)
-)

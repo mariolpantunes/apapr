@@ -363,9 +363,10 @@ toc-depth: 1
 
 ## A real latent space
 
-![24 sentences of four office topics, 768 numbers each, squeezed to 2 by three methods: the groups appear without being told](plots/01/d1_embeddings.pdf){width=70%}
+![24 sentences of four office topics, 768 numbers each, squeezed to 2 by three methods (live results of the NPU model)](plots/01/d1_embeddings.pdf){width=60%}
 
-* Real results of `embeddinggemma-300m`; flattening **loses information**
+* Topics **partly** separate: in 768 D, 67 % of sentences have a nearest neighbour of the same topic (chance: 22 %)
+* Flattening to 2D **loses information**
 
 ## Words as arrows: man, woman, king, queen
 
@@ -375,7 +376,7 @@ toc-depth: 1
 :::
 ::: {.column width="52%"}
 * *Woman − man* and *queen − king* are **parallel arrows**: gender is a direction
-* `king − man + woman` lands closest to **queen** (cosine 0.54)
+* `king − man + woman` lands closest to **queen** (cosine 0.27)
 * Nobody taught the model this: it came from how words are used
 :::
 ::::
@@ -384,7 +385,7 @@ toc-depth: 1
 
 ![Eight words on three axes estimated from the real embeddings: gender, royalty, age](plots/01/d1_embeddings_analogy3d.pdf){width=52%}
 
-* Same-colour arrows are **roughly** parallel (cosine 0.39, 0.47, 0.16): a noisy cube
+* In the full 768 D the same-kind arrows are only **weakly** parallel (cosine 0.24, 0.35, 0.13)
 
 ## DEMO D2: the embedding space of words
 

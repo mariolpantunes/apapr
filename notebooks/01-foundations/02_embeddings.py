@@ -12,9 +12,7 @@
 # Needs: the FLM stack up (`make flm-up`). Live and full runs are the same (about 10 s).
 
 # %%
-import json
 import os
-from pathlib import Path
 
 import numpy as np
 import requests
@@ -24,25 +22,26 @@ from sklearn.metrics import silhouette_score
 from sklearn.neural_network import MLPRegressor
 
 from apapr import plotlib as ap
+from apapr.models import FLM
 
 ap.setup("01")
 URL = os.environ.get("FLM_BASE_URL", "http://localhost:52625/v1")
 GROUPS = {
-    "plans": [
-        "The activity plan lists five objectives for the year.",
-        "Each objective has an indicator and a deadline.",
-        "The department submits its plan in January.",
-        "The plan allocates budget to every activity.",
-        "The rectorate approves the annual plan.",
-        "The plan mentions two new training courses.",
+    "travel": [
+        "The flight to Lisbon leaves at seven in the morning.",
+        "Book a hotel near the conference venue.",
+        "The train ticket costs forty euros.",
+        "Her passport expires next spring.",
+        "The taxi picked us up at the airport.",
+        "We arrived at the hotel after midnight.",
     ],
-    "reports": [
-        "The execution report shows 92 percent of the budget spent.",
-        "Every objective is assessed against its indicator.",
-        "The report was sent to the personnel board.",
-        "The quarterly report summarises the achieved results.",
-        "Deviations from the plan are explained in a note.",
-        "The final report closes the fiscal year.",
+    "IT support": [
+        "The printer on the second floor is offline.",
+        "Reset your password using the self-service portal.",
+        "The server was restarted during the night.",
+        "A new laptop was installed on her desk.",
+        "The wifi connection drops in the meeting room.",
+        "Please update the software before Friday.",
     ],
     "meetings": [
         "The council meets on the first Monday of the month.",
@@ -71,17 +70,10 @@ LABELS = [g for g, ws in GROUPS.items() for _ in ws]
 # One request, 24 vectors of 768 numbers. Nothing is invented here: these are the numbers the model uses.
 
 # %%
-CACHE = Path("../../assets/results/embeddings_demo.json")
-FULL = bool(os.environ.get("APAPR_FULL"))  # APAPR_FULL=1 right after `make flm-down flm-up` refreshes the saved vectors
-SAVE = os.environ.get("APAPR_SAVE", "words,sentences").split(
-    ","
-)  # which parts to refresh (the endpoint is good for ~25 texts only)
-
-
 def embed(texts):
     """Unit-length embeddings from the FLM endpoint (a failed call returns None)."""
     try:
-        r = requests.post(f"{URL}/embeddings", json={"model": "embed-gemma:300m", "input": texts}, timeout=120).json()
+        r = requests.post(f"{URL}/embeddings", json={"model": FLM["embed"], "input": texts}, timeout=120).json()
         x = np.array([d["embedding"] for d in r["data"]])
         return x / np.linalg.norm(x, axis=1, keepdims=True)
     except (requests.RequestException, KeyError, ValueError):
@@ -103,31 +95,23 @@ def healthy_sentences(x):
     c, lab = x @ x.T, np.array(LABELS)
     same = np.mean([c[i, j] for i in range(len(lab)) for j in range(i) if lab[i] == lab[j]])
     diff = np.mean([c[i, j] for i in range(len(lab)) for j in range(i) if lab[i] != lab[j]])
-    return same - diff > 0.15
-
-
-saved = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    return same - diff > 0.03  # degraded vectors give a gap near 0 (live: about 0.08)
 
 
 def get(name, texts, ok):
-    """Embeddings of one part: live from the FLM model when they pass the sanity check, otherwise the saved real vectors."""
+    """Embeddings of one part, always live from the FLM model. A stopped or degraded endpoint stops the demo with a hint."""
     x = embed(texts)
-    if x is not None and ok(x):
-        print(f"{name}: from the live FLM model")
-        if FULL and name in SAVE:
-            saved[name] = {"texts": texts, "vectors": x.tolist()}
-        return x
-    # Known issue of the FLM NPU runtime: after ~25 texts the endpoint can return near-identical vectors.
-    print(
-        f"{name}: FLM embedding endpoint is degraded (restart: make flm-down flm-up): using the saved vectors of the same model"
-    )
-    return np.array(saved[name]["vectors"])
+    if x is None:
+        raise RuntimeError("FLM embedding endpoint not reachable: run `make flm-up`")
+    if not ok(x):
+        # Known issue of the FLM NPU runtime: after ~25 texts the endpoint can return near-identical vectors.
+        raise RuntimeError("FLM embedding endpoint is degraded (near-identical vectors): run `make flm-down flm-up` and start again")
+    print(f"{name}: from the live FLM model ({FLM['embed']})")
+    return x
 
 
 W = get("words", WORDS, healthy_words)  # words first: they are few, and the endpoint is good only at the start
 X = get("sentences", SENTENCES, healthy_sentences)
-if FULL:
-    CACHE.write_text(json.dumps({"model": "embed-gemma:300m", **saved}))
 print(X.shape, "-> every sentence is a point in", X.shape[1], "dimensions")
 
 # %% [markdown]

@@ -14,7 +14,6 @@
 # per point (about 15 minutes) and refreshes the slide plots; live mode runs in about one minute.
 
 # %%
-import json
 import os
 import random
 import re
@@ -34,8 +33,8 @@ MODELS = [("gemma4-it:e2b", "Gemma 4 E2B")]
 SIZES = [0, 4000, 12000, 24000, 30000]  # filler size in tokens (the model context is 32768)
 OVERFLOW = [31000, 31500, 32000, 32500]  # past the window: the API rejects the request (HTTP 400)
 TRIALS = 4
-if not FULL:  # live: two sizes, two tries (about a minute)
-    SIZES, TRIALS = [0, 24000], 2
+if not FULL:  # live: two sizes, two tries, one overflow probe (well under a minute)
+    SIZES, TRIALS, OVERFLOW = [0, 12000], 2, [32500]
 RNG = random.Random(2026)
 
 # %% [markdown]
@@ -98,10 +97,9 @@ def session(card, tokens, dropped=False):
 # Each try draws a new card. `ptok` is the real prompt size the server counted.
 
 # %%
-REPLOT = FULL and bool(os.environ.get("APAPR_REPLOT"))  # redraw the slide plots from the saved results, no model call
 rows = []  # model, tokens, trial, correct, ptok, answer
 overflow_rows = []  # (tokens, HTTP status) of the overflow probes
-for model, label in [] if REPLOT else MODELS:
+for model, label in MODELS:
     for tokens in SIZES:
         for t in range(TRIALS):
             card = RNG.choice(CARDS)
@@ -112,10 +110,6 @@ for model, label in [] if REPLOT else MODELS:
 
 # %%
 labels = [m[1] for m in MODELS]
-if REPLOT:
-    saved = json.loads(Path("../../assets/results/memory_results.json").read_text())
-    rows, drops, SIZES = [tuple(r) for r in saved["rows"]], [tuple(d) for d in saved["drops"]], saved["sizes"]
-    overflow_rows = [tuple(r) for r in saved.get("overflow", [])]  # the plot cell below needs it first
 f, ax = ap.fig("full", 1.35)
 for i, lab in enumerate(labels):
     share = [np.mean([r[3] for r in rows if r[0] == lab and r[1] == s]) for s in SIZES]
@@ -135,7 +129,7 @@ ap.save(f, "d1_memory_curve" + SUF)
 # summarised or forgotten gradually — it simply cannot be read. A session that big has to be split by the user.
 
 # %%
-for tokens in [] if REPLOT else OVERFLOW:
+for tokens in OVERFLOW:
         card = RNG.choice(CARDS)
         r = requests.post(
             f"{URL}/chat/completions",
@@ -151,9 +145,8 @@ for tokens in [] if REPLOT else OVERFLOW:
 # The honest answer of this model is "I do not know" (a cloud model may invent instead: hallucination).
 
 # %%
-if not REPLOT:
-    drops = []
-for model, label in [] if REPLOT else MODELS:
+drops = []
+for model, label in MODELS:
     for t in range(2 * TRIALS):
         a, _ = ask(model, session(RNG.choice(CARDS), 0, dropped=True))
         drops.append((label, bool(SUIT_RE.search(a)), a))
@@ -181,6 +174,3 @@ for lab, tokens in [(labels[0], SIZES[-1])]:
         print(lab, tokens, "->", r[5][:200].replace("\n", " "))
 for d in drops[:3]:
     print("dropped:", d[0], "->", d[2][:200].replace("\n", " "))
-if FULL and not REPLOT:
-    with open("../../assets/results/memory_results.json", "w") as fh:
-        json.dump({"rows": rows, "drops": drops, "sizes": SIZES, "trials": TRIALS, "overflow": overflow_rows}, fh, indent=1)

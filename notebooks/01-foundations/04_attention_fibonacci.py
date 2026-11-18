@@ -9,18 +9,18 @@
 # - the keys are all positions (value plus position label);
 # - the softmax gives one weight per position: **where the model looks**.
 #
-# CPU only, trains in a few seconds (Keras 3, JAX).
+# CPU only (Keras 3, JAX). The four small models are trained once (seconds) and stored in `assets/models/`; the plots and numbers are recomputed on every run.
 
 # %%
 import os
 
 os.environ.setdefault("KERAS_BACKEND", "jax")
 import keras
-import matplotlib.pyplot as plt
 import numpy as np
 from keras import layers
 
 from apapr import plotlib as ap
+from apapr.models import load_or_fit
 
 ap.setup("01")
 SEED, K = 2026, 6
@@ -60,19 +60,25 @@ def build(k, d=16):
     return keras.Model(inp, y), keras.Model(inp, scores)
 
 
-def train(k, epochs=25, smudge=0.0):
+def train(k, epochs=60, smudge=0.0):
+    """The attention model for windows of k numbers and a given smudge level: stored once in assets/models/, loaded afterwards."""
     model, att = build(k)
-    x, y, _ = make_data(12000, k, smudge=smudge)
-    model.compile(keras.optimizers.Adam(5e-3), "mse")
-    h = model.fit(x, y, epochs=epochs, batch_size=512, validation_split=0.1, verbose=0)
-    return model, att, h
+
+    def fit(m):
+        x, y, _ = make_data(12000, k, smudge=smudge)
+        m.compile(keras.optimizers.Adam(5e-3), "mse")
+        m.fit(x, y, epochs=epochs, batch_size=512, validation_split=0.1, verbose=0)
+
+    load_or_fit(model, f"attention_fib_k{k}_s{smudge:.2f}", fit)
+    return model, att
 
 
 SMUDGE = 0.5
-model, att, hist = train(K)  # clean Fibonacci windows
-model_s, att_s, hist_s = train(K, epochs=60, smudge=SMUDGE)  # older numbers smudged by up to 50 %
-for name, h in (("clean", hist), ("smudged", hist_s)):
-    print("%-8s final training loss %.6f, validation loss %.6f" % (name, h.history["loss"][-1], h.history["val_loss"][-1]))
+model, att = train(K)  # clean Fibonacci windows
+model_s, att_s = train(K, smudge=SMUDGE)  # older numbers smudged by up to 50 %
+for name, m, sm in (("clean", model, 0.0), ("smudged", model_s, SMUDGE)):
+    xv, yv, _ = make_data(2000, K, smudge=sm)
+    print("%-8s mean squared error on 2000 new windows: %.6f" % (name, float(np.mean((np.asarray(m.predict(xv, verbose=0))[:, 0] - yv) ** 2))))
 
 # %% [markdown]
 # ## Where does the model look?
@@ -121,7 +127,7 @@ print("mean relative error on starts 100x larger: %.4f" % err_big.mean())
 # %%
 rows = []
 for sm in (0.0, 0.25, 0.5, 1.0):
-    m_k, a_k, _ = train(K, epochs=40, smudge=sm)
+    m_k, a_k = train(K, smudge=sm)
     xk, yk, _ = make_data(2000, K, smudge=sm)
     e = np.abs(np.asarray(m_k.predict(xk, verbose=0))[:, 0] - yk) / yk
     wk = np.asarray(a_k.predict(xk, verbose=0))[:, 0, 0, :].mean(0)

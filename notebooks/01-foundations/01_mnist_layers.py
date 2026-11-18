@@ -5,18 +5,17 @@
 # Nobody tells it which features to use: the first layer discovers **edge detectors**, the second layer combines
 # edges into **strokes and parts**, and the last layers turn those parts into **ten probabilities**.
 #
-# 1. train (or load the cached weights): about 40 s on a laptop CPU, once;
+# 1. load the stored network (if its file is missing it is trained once, about 25 s, and stored);
 # 2. look at what the first layer learned (its filters);
 # 3. draw your own digit and watch the activations of every layer and the final probabilities.
 #
-# Needs no model server. Training needs the MNIST download (11 MB, once); the cached weights and ten sample digits
-# in `assets/results/` make the later runs offline, as on a locked-down Windows PC.
+# Needs no model server. Only the trained network is stored (`assets/models/`); every plot and number below is recomputed on each run.
+# Keras downloads MNIST once (11 MB) into its own folder.
 
 # %%
 import os
 
 os.environ.setdefault("KERAS_BACKEND", "jax")
-from pathlib import Path
 
 import keras
 import matplotlib.pyplot as plt
@@ -24,12 +23,11 @@ import numpy as np
 from keras import layers
 
 from apapr import plotlib as ap
+from apapr.models import load_or_fit
 
 ap.setup("01")
 SEED = 2026
 keras.utils.set_random_seed(SEED)
-RES = Path("../../assets/results")
-WEIGHTS, SAMPLES = RES / "mnist_cnn.weights.h5", RES / "mnist_samples.npz"
 CLASSES = [str(i) for i in range(10)]
 
 # %% [markdown]
@@ -50,22 +48,23 @@ def build():
     return keras.Model(inp, out)
 
 
+(xtr, ytr), (xte, yte) = keras.datasets.mnist.load_data()
+xtr, xte = (xtr / 255.0)[..., None].astype("float32"), (xte / 255.0)[..., None].astype("float32")
+
+
+def fit(m):
+    m.compile("adam", "sparse_categorical_crossentropy", metrics=["accuracy"])
+    m.fit(xtr, ytr, epochs=3, batch_size=128, validation_split=0.1, verbose=2)
+
+
 model = build()
-if WEIGHTS.exists() and SAMPLES.exists():
-    model.load_weights(WEIGHTS)
-    print("loaded cached weights", WEIGHTS)
-else:
-    (xtr, ytr), (xte, yte) = keras.datasets.mnist.load_data()
-    xtr, xte = (xtr / 255.0)[..., None].astype("float32"), (xte / 255.0)[..., None].astype("float32")
-    model.compile("adam", "sparse_categorical_crossentropy", metrics=["accuracy"])
-    model.fit(xtr, ytr, epochs=3, batch_size=128, validation_split=0.1, verbose=2)
-    print("test accuracy: %.4f" % model.evaluate(xte, yte, verbose=0)[1])
-    RES.mkdir(exist_ok=True)
-    model.save_weights(WEIGHTS)
-    idx = [int(np.where(yte == d)[0][0]) for d in range(10)]
-    np.savez_compressed(SAMPLES, x=xte[idx], y=yte[idx])
+load_or_fit(model, "mnist_cnn", fit)
+model.compile("adam", "sparse_categorical_crossentropy", metrics=["accuracy"])
+print("test accuracy: %.4f" % model.evaluate(xte, yte, verbose=0)[1])
+# ten sample digits, one per class (the first of each class in the test set)
+idx = [int(np.where(yte == d)[0][0]) for d in range(10)]
+samples = {"x": xte[idx], "y": yte[idx]}
 model.summary()
-samples = np.load(SAMPLES)
 
 # %% [markdown]
 # ## Layer 1 learned edge detectors
