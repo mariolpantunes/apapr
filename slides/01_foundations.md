@@ -363,10 +363,9 @@ toc-depth: 1
 
 ## A real latent space
 
-![24 sentences of four office topics, 768 numbers each, squeezed to 2 by three methods (live results of the NPU model)](plots/01/d1_embeddings.pdf){width=60%}
+![Live results of the NPU model: 24 sentences, 768 numbers each, squeezed to 2D](plots/01/d1_embeddings.pdf){width=72%}
 
-* Topics **partly** separate: in 768 D, 67 % of sentences have a nearest neighbour of the same topic (chance: 22 %)
-* Flattening to 2D **loses information**
+* Topics **partly** separate: in 768 D, 67 % of sentences have a same-topic nearest neighbour (chance: 22 %)
 
 ## Words as arrows: man, woman, king, queen
 
