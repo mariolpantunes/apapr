@@ -1,55 +1,35 @@
 ---
-title: "Inteligência Artificial (IA) Aplicada a Planos e Relatórios"
-subtitle: "Session 01 — Foundations of AI for Technical Writing"
+title: "Foundations"
+subtitle: "Applied AI for Activity Plans and Reports — Session 01"
+toc: true
+toc-title: "Contents"
+toc-depth: 1
 ---
 
 # Welcome
 
 ## About this course
 
+* **5 sessions, 18 hours** (23 Nov – 16 Dec), hands-on, **no coding required**
+* Today: **theory only** — how AI works, where it fails, how to use it safely
+* You leave with a **prompt library** tested on your own kind of task
+<!-- defines: goose -->* Focus tool from Session 2: **goose**, a graphical AI agent for document work
+
+## Your instructor
+
 :::: {.columns}
-::: {.column width="68%"}
-* Trainer: Mário Antunes — Computer Science (DETI), Universidade de Aveiro (UA)
-* 5 sessions, **18 hours** (23 Nov – 16 Dec), hands-on — **no coding required**
-* Every session: short ideas, then **use cases** from an ordinary planning day, solved live
-* You leave with a **prompt library**: your own prompts, tested on your own kind of task
-<!-- defines: goose -->* Focus tool: **goose** a graphical app (GUI) — an AI agent for everyday document work
-  (an agent = a model that can call tools; more on this in "LLM versus agent")
+::: {.column width="30%"}
+![](mantunes.jpg){width=3.2cm}
 :::
-::: {.column width="28%"}
-\scriptsize Bring paper and pen: the course starts **today, theory only**
+::: {.column width="66%"}
+**Mário Antunes** — Computer Science (DETI), Universidade de Aveiro (UA)
+
+* Your trainer for all five sessions
+* Contact: [mario.antunes@ua.pt](mailto:mario.antunes@ua.pt)
+
+\scriptsize [CV](https://www.cienciavitae.pt/portal/5A12-C626-EC54) · [Scholar](https://scholar.google.com/citations?user=HXq2unUAAAAJ) · [GitHub](https://github.com/mariolpantunes)
 :::
 ::::
-
-## The five sessions
-
-| # | Date | Length | Theme |
-|:-----------:|:-----------------|:------------:|:--------------------------------------------------|
-| 1 | 23 Nov | 3 h 30 | How AI works, where it fails, safe use *(theory)* |
-| 2 | 25 Nov | 3 h 30 | Agents, outlines, prompts, connections |
-| 3 | 2 Dec | 3 h 30 | Data to narrative: tables, analysis, drafts |
-| 4 | 9 Dec | 3 h 30 | Synthesis: sources, contradictions |
-| 5 | 16 Dec | 4 h | Review loop, verification and the final project |
-
-## Contents
-
-```{=latex}
-\begin{multicols}{2}
-\tableofcontents[hideallsubsections]
-\end{multicols}
-```
-
-## Rules of thumb for safe AI
-
-* **Never** put real data into a public AI tool — we use **synthetic** data only
-* AI answers are **drafts**: you read, check and decide
-* Ask at any moment; share the prompts that worked
-* **Verify** every number, name, date and quotation against the source before you use it
-* Give the model the **document** instead of asking from memory: it then quotes instead of guessing
-* Use the **institutional** account and the tool your organisation approved
-* **Say it** when a text is AI-assisted, and keep the original you pasted
-* You stay **responsible** for what you send: the tool is not
-* In doubt: synthetic data first, the data-protection contact second
 
 ## Warm-up: remember this card
 
@@ -84,42 +64,142 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 <!-- defines: examples -->* **AI**: software that does tasks we call "intelligent"; **ML**: it learns from examples
 * **Deep learning**: ML with many layers — **LLMs** are such models, built on the transformer
 
-## A brief history, in one line
-
-<!-- defines: search -->
+## Five eras of AI
 
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}[every node/.append style={font=\scriptsize}]
-  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.45cm}
-  \node[uni=cblue] (a) {\textbf{1956--1980}\\ Search, logic\\ expert systems};
-  \node[uni=cgray, right=4mm of a] (b) {\textbf{1980s--2000s}\\ Machine learning\\ data, compute};
-  \node[uni=corange, right=4mm of b] (c) {\textbf{2012--2016}\\ Deep learning\\ AlexNet, GPUs};
-  \node[uni=cgreen, right=4mm of c] (d) {\textbf{2017--2022}\\ Transformer, GPT\\ ChatGPT};
+  \setunirow{11.2cm}{5}{3mm}\setlength{\unih}{1.9cm}
+  \node[uni=cblue] (a) {\textbf{1950s--}\\ Search and optimisation\\ \emph{find the best path}};
+  \node[uni=cgray, right=3mm of a] (b) {\textbf{1970s--}\\ Rules and expert systems\\ \emph{encode the expert}};
+  \node[uni=corange, right=3mm of b] (c) {\textbf{1990s--}\\ Machine learning\\ \emph{learn from data}};
+  \node[uni=cgreen, right=3mm of c] (d) {\textbf{2012--}\\ Deep learning\\ \emph{learn the features}};
+  \node[uni=cpurple, right=3mm of d] (e) {\textbf{2017--}\\ Generative AI\\ \emph{create new content}};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e);
+  \node[below=4mm of c, font=\footnotesize, text=cred] {two \textbf{winters}: after era 1--2 hype, funding collapsed};
+\end{tikzpicture}
+\end{center}
+```
+<!-- defines: wall -->* Each era **solved what the previous one could not** — and hit a new wall
+* Eras do not replace each other: your phone still uses search, rules and ML
+
+## Era 1: search and optimisation
+
+:::: {.columns}
+::: {.column width="46%"}
+```{=latex}
+\begin{tikzpicture}[every node/.style={circle, draw=black!60, fill=white, minimum size=5mm, inner sep=0pt, font=\scriptsize}, level distance=9mm, sibling distance=14mm, edge from parent/.style={draw=black!40}, level 2/.style={sibling distance=7mm}]
+  \node[fill=cblue!25] {}
+    child { node {} child { node {} } child { node {} } }
+    child { node[fill=cgreen!30] {} child { node {} } child { node[fill=cgreen!55] {$\star$} } }
+    child { node {} child { node {} } child { node {} } };
+\end{tikzpicture}
+```
+:::
+::: {.column width="52%"}
+* The machine **tries moves** and keeps the best path to a goal
+* 1956 Logic Theorist; 1997 Deep Blue beats Kasparov by deep search
+* **Wall:** the tree grows exponentially — chess has about $10^{120}$ game paths
+:::
+::::
+
+## Era 2: rules and expert systems
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \node[draw=cgray!80!black, fill=cgray!10, rounded corners=3pt, text width=5.3cm, inner sep=5pt] (r) {\textbf{IF} request is travel \textbf{AND} cost $>$ 1\,000\,\euro{}\\ \textbf{THEN} require director approval};
+  \node[draw=cred!80!black, fill=cred!10, rounded corners=3pt, text width=4.6cm, inner sep=5pt, right=8mm of r] (x) {Edge case: a \emph{group} trip, 800\,\euro{} each, 4\,000\,\euro{} total\\ $\rightarrow$ the rule says nothing};
+  \draw[flow] (r)--(x);
+\end{tikzpicture}
+\end{center}
+```
+* MYCIN (diagnosis, 1970s) and XCON (computer orders at DEC, 1980s) ran on thousands of hand-written rules
+* **Wall:** experts cannot state all they know, and every policy change breaks rules
+
+## Two winters: hype, then disappointment
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \fill[cred!12] (2.71,0) rectangle (3.57,3.4); \fill[cred!12] (4.57,0) rectangle (5.43,3.4);
+  \draw[->] (0,0)--(10.0,0) node[right]{year}; \draw[->] (0,0)--(0,3.6) node[above]{expectation};
+  \draw[very thick, cblue, smooth] plot coordinates {(0,0.3) (1.0,1.6) (1.5,2.2) (2.2,1.5) (3.0,0.6) (3.6,0.9) (4.3,2.4) (4.9,1.2) (5.3,0.5) (6.2,0.7) (7.2,1.0) (8.0,1.7) (9.2,2.6) (10.2,3.2)};
+  \foreach \x/\y in {0/1955,2.86/1975,5.71/1995,8.57/2015}{\draw (\x,0)--(\x,-0.06) node[below]{\y};}
+  \node[text=cred, align=center] at (3.14,3.95) {winter 1\\ 1974--80};
+  \node[text=cred, align=center] at (5.0,3.95) {winter 2\\ 1987--93};
+  \node[align=center, anchor=south] at (1.5,2.3) {translation,\\ perceptron};
+  \node[align=center, anchor=south] at (4.1,2.5) {expert\\ systems};
+  \node[align=center, anchor=east] at (9.6,3.55) {deep learning,\\ generative AI};
+\end{tikzpicture}
+\end{center}
+```
+* Triggers: failed machine translation (1966), the Lighthill report (1973), the LISP-machine collapse (1987)
+* The curve is a **schematic**: the pattern is real, the numbers are not
+
+## Era 3: machine learning
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \setunirow{11cm}{4}{6mm}\setlength{\unih}{1.3cm}
+  \node[uni=cgray] (a) {\textbf{Raw data}\\ e-mails, images};
+  \node[uni=cred, right=6mm of a] (b) {\textbf{Features}\\ made \emph{by hand}};
+  \node[uni=corange, right=6mm of b] (c) {\textbf{Model}\\ SVM, forest};
+  \node[uni=cgreen, right=6mm of c] (d) {\textbf{Answer}\\ spam / not spam};
   \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
 \end{tikzpicture}
 \end{center}
 ```
-* The change of the last years is **accessibility**: anyone with a laptop can use AI now
-* Hype, winter, new idea — the pattern repeats
-* Today's boom is the largest yet; the tool sits on every desk
+* Rules are no longer written: they are **learned from examples** (spam filters, credit scores)
+* **Wall:** people still design the features — the model is only as good as that step
 
-## The AI winters
+## Era 4: deep learning
 
-| Winter | Triggers | What happened |
-|:-------------------|:---------------------------------------------|:-----------------------------|
-| **1974–1980** | failed translation (1966), perceptron criticism (1969), Lighthill report (1973) | funding cuts in the US and the UK |
-| **1987–2000** | collapse of the LISP-machine market (1987), expert systems abandoned in the 1990s | the billion-dollar AI industry collapsed |
+:::: {.columns}
+::: {.column width="46%"}
+```{=latex}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \draw[->] (0,0)--(0,2.9) node[above]{error (\%)}; \draw (0,0)--(4.2,0);
+  \fill[cgray!60] (0.5,0) rectangle (1.4,2.62); \node[above] at (0.95,2.62) {26.2};
+  \fill[cgreen!70] (2.3,0) rectangle (3.2,1.53); \node[above] at (2.75,1.53) {15.3};
+  \node[below, align=center] at (0.95,0) {best other\\ entry};
+  \node[below, align=center] at (2.75,0) {AlexNet};
+\end{tikzpicture}
+```
+:::
+::: {.column width="52%"}
+* ImageNet 2012: AlexNet cut the top-5 error from 26.2\% to 15.3\%
+* Three ingredients: **1.2 M labelled images**, **GPUs**, **many layers**
+* The network learns the features by itself — that removes the wall of era 3
+:::
+::::
 
-* The 1954 Georgetown–IBM demonstration translated **49 sentences** with a **250-word** vocabulary — and made headlines
-* Lesson: **hype, then disappointment**; the term "AI winter" was coined in 1984 as a warning
+## Era 5: generative AI
 
-## Hype cycles and recurring failure modes
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \draw[thick, ->] (0,0)--(10.2,0);
+  \foreach \x/\y/\t/\p in {0.4/2017/Transformer/above, 2.5/2020/GPT-3/below, 4.7/2022/ChatGPT/above, 6.9/2023/open models/below, 8.9/2025/reasoning and agents/above}{
+    \fill[cpurple] (\x,0) circle (2.2pt); \node[\p=2mm, align=center] at (\x,0) {\textbf{\y}\\ \t};}
+\end{tikzpicture}
+\end{center}
+```
+* The same learning, now aimed at **producing** text, images and code
+* Today: assistants, **reasoning models** and **agents** — and models small enough to run on your own laptop
 
-* **1950s–70s (Symbolic AI):** hand-coded rules worked on toy puzzles but broke on ambiguous everyday language
-* **1980s (Expert Systems):** thousands of `if-then` rules became unmaintainable when policies changed
-* **Moravec's paradox:** tasks easy for humans (reading messy e-mails, common sense) were hardest for early AI
-* **Today's risk:** mistaking fluent prose for understanding — the same hype cycle returns if we skip verification
+## The same story, five times
+
+| Era | Promise | What broke |
+|:--------------|:-------------------------------|:-----------------------------------|
+| Search | "solve any puzzle" | combinatorial explosion |
+| Expert systems | "capture the expert" | brittle rules, costly upkeep |
+| Machine learning | "learn instead of program" | hand-made features, little data |
+| Deep learning | "see and hear like us" | needs huge data, opaque errors |
+| Generative AI | "write and reason like us" | **fluent but unverified** text |
+
+* Pattern: **the demo wows, real use disappoints**; the gap is data, upkeep, checking
 
 ## Rules versus learning
 
@@ -1116,3 +1196,15 @@ subtitle: "Session 01 — Foundations of AI for Technical Writing"
 * Synthetic or anonymised data in public tools; institutional account first
 * Agents can **act** — and fail: boundaries, approval, verification
 * Next session (25 Nov, room 10.3.5, DEGEIT): from chat to **agent** — outlines, prompts, connections
+
+## Rules of thumb for safe AI
+
+* **Never** put real data into a public AI tool — we use **synthetic** data only
+* AI answers are **drafts**: you read, check and decide
+* Ask at any moment; share the prompts that worked
+* **Verify** every number, name, date and quotation against the source before you use it
+* Give the model the **document** instead of asking from memory: it then quotes instead of guessing
+* Use the **institutional** account and the tool your organisation approved
+* **Say it** when a text is AI-assisted, and keep the original you pasted
+* You stay **responsible** for what you send: the tool is not
+* In doubt: synthetic data first, the data-protection contact second
