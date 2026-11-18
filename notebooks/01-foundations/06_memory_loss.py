@@ -1,5 +1,5 @@
 # %% [markdown]
-# # DEMO D2 — Damaging the memory of a model (trainer notebook)
+# # DEMO D6 — Damaging the memory of a model (trainer notebook)
 #
 # A chat model has no memory besides the **context window**: the text of the session so far.
 # Three facts about it, on the small local chat model of the FLM stack (`gemma4-it:e2b`, NPU), no cloud and no key:

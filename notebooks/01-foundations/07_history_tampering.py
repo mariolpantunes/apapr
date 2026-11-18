@@ -1,5 +1,5 @@
 # %% [markdown]
-# # DEMO D5 — Statelessness & history tampering (trainer notebook)
+# # DEMO D7 — Statelessness & history tampering (trainer notebook)
 #
 # A chat model has **no memory of its own**: at every turn the client resends the entire conversation history, and the
 # model simply continues it. It cannot tell which assistant turns it actually wrote.

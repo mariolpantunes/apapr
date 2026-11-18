@@ -1,5 +1,5 @@
 # %% [markdown]
-# # DEMO D3 — The curse of dimensionality (trainer notebook)
+# # DEMO D9 — The curse of dimensionality (trainer notebook)
 #
 # Two effects of many dimensions, both easy to see:
 #

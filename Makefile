@@ -22,7 +22,7 @@ notebooks:
 
 # Run the class-01 notebooks headless; outputs go to /tmp/apapr-nb, never into the repo.
 # Live mode: about 2 minutes in total. run-notebooks-full (APAPR_FULL=1) refreshes the slide plots and saved results.
-NB01 := 01_embeddings 02_memory_loss 03_curse_of_dimensionality 04_compounding_hallucination 05_history_tampering
+NB01 := 01_mnist_layers 02_embeddings 03_latent_movies 04_attention_fibonacci 05_compounding_hallucination 06_memory_loss 07_history_tampering 09_curse_of_dimensionality
 NB02 := 01_outline_skill
 run-notebooks: flm-up
 	@mkdir -p /tmp/apapr-nb; cd notebooks/01-foundations && for f in $(NB01); do \

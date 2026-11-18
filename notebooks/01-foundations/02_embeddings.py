@@ -1,5 +1,5 @@
 # %% [markdown]
-# # DEMO D1 — What does a model "see" in a sentence? (trainer notebook)
+# # DEMO D2 — What does a model "see" in a sentence? (trainer notebook)
 #
 # A model turns every text into a long list of numbers, an **embedding** (a point in a latent space with hundreds of dimensions).
 # Text used in similar ways lands near each other. We ask the local embedding model of the FLM stack (`embed-gemma:300m`,
@@ -191,27 +191,62 @@ print(
     sorted(cos, key=cos.get, reverse=True)[:3],
     {w: round(c, 2) for w, c in cos.items()},
 )
-f, axes = ap.fig("full", 2.1, ncols=2)
+f, ax = ap.fig("col", 2.2)
 GENDER = [("man", "woman"), ("boy", "girl"), ("king", "queen"), ("prince", "princess")]
 ROYALTY = [("man", "king"), ("woman", "queen"), ("boy", "prince"), ("girl", "princess")]
-for ax, words in zip(axes, [["man", "woman", "king", "queen"], WORDS], strict=True):
-    idx = [WORDS.index(w) for w in words]
-    xy = dict(zip(words, PCA(n_components=2, random_state=0).fit_transform(W[idx]), strict=True))
-    for pairs, color in [(GENDER, ap.RED), (ROYALTY, ap.BLUE)]:
-        for a, b in pairs:
-            if a in xy and b in xy:
-                ax.annotate(
-                    "",
-                    xy=xy[b],
-                    xytext=xy[a],
-                    arrowprops={"arrowstyle": "->", "color": color, "lw": 1.0, "alpha": 0.85},
-                )
-    for w, (x, y) in xy.items():
-        ax.scatter([x], [y], s=16, color="black", zorder=3)
-        ax.annotate(w, (x, y), fontsize=7.5, xytext=(3, 3), textcoords="offset points")
-    ax.margins(0.18)
-    ax.set(xticks=[], yticks=[], title=f"{len(words)} words")
-axes[0].plot([], [], color=ap.RED, label="gender")
-axes[0].plot([], [], color=ap.BLUE, label="royalty")
-axes[0].legend(loc="upper center", bbox_to_anchor=(1.1, -0.04), ncol=2, fontsize=7)
+words = ["man", "woman", "king", "queen"]
+idx = [WORDS.index(w) for w in words]
+xy = dict(zip(words, PCA(n_components=2, random_state=0).fit_transform(W[idx]), strict=True))
+for pairs, color in [(GENDER, ap.RED), (ROYALTY, ap.BLUE)]:
+    for a, b in pairs:
+        if a in xy and b in xy:
+            ax.annotate("", xy=xy[b], xytext=xy[a], arrowprops={"arrowstyle": "->", "color": color, "lw": 1.0, "alpha": 0.85})
+for w, (x, y) in xy.items():
+    ax.scatter([x], [y], s=16, color="black", zorder=3)
+    ax.annotate(w, (x, y), fontsize=7.5, xytext=(3, 3), textcoords="offset points")
+ax.margins(0.18)
+ax.set(xticks=[], yticks=[])
+ax.plot([], [], color=ap.RED, label="gender")
+ax.plot([], [], color=ap.BLUE, label="royalty")
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=7, frameon=False)
 ap.save(f, "d1_embeddings_analogy")
+
+# %% [markdown]
+# ## Add a third direction: 3D
+# With `boy`, `girl`, `prince`, `princess` the eight words form a **cube**: one edge direction is gender, one is royalty, and the
+# third is **age** (adult vs child). We estimate the three directions from the real embeddings (the mean arrow of each kind) and project the eight words on them; arrows of the same kind stay roughly parallel.
+
+# %%
+import matplotlib.pyplot as plt  # noqa: E402
+
+GENDER_AX = [("man", "woman"), ("boy", "girl"), ("king", "queen"), ("prince", "princess")]
+AGE = [("boy", "man"), ("girl", "woman"), ("prince", "king"), ("princess", "queen")]
+d = lambda a, b: Wc[WORDS.index(b)] - Wc[WORDS.index(a)]  # noqa: E731
+axes3 = [np.mean([d(a, b) for a, b in pairs], axis=0) for pairs in (GENDER_AX, ROYALTY, AGE)]
+Q, _ = np.linalg.qr(np.array(axes3).T)  # three orthonormal directions: gender, royalty, age
+p3 = Wc @ Q
+xyz = dict(zip(WORDS, p3, strict=True))
+f = plt.figure(figsize=(ap.FULL, 2.7))
+ax = f.add_subplot(projection="3d")
+for pairs, color in [(GENDER_AX, ap.RED), (ROYALTY, ap.BLUE), (AGE, ap.GREEN)]:
+    for a, b in pairs:
+        ax.plot(*zip(xyz[a], xyz[b]), color=color, lw=1.2, alpha=0.85)
+for w, (x, y, z) in xyz.items():
+    ax.scatter([x], [y], [z], s=16, color="black")
+    ax.text(x, y, z + 0.02, w, fontsize=8, ha="center")
+ax.set(xticks=[], yticks=[], zticks=[], xlabel="gender", ylabel="royalty", zlabel="age")
+ax.view_init(elev=20, azim=-62)
+ax.set_box_aspect(None, zoom=0.95)
+ap.save(f, "d1_embeddings_analogy3d")
+
+
+def parallelism(pairs):
+    """Mean cosine between the arrows of one kind (1 = perfectly parallel)."""
+    v = np.array([Wc[WORDS.index(b)] - Wc[WORDS.index(a)] for a, b in pairs])
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    c = v @ v.T
+    return float((c.sum() - len(v)) / (len(v) * (len(v) - 1)))
+
+
+for name, pairs in [("gender", GENDER_AX), ("royalty", ROYALTY), ("age", AGE)]:
+    print(f"{name}: arrows of the same kind point the same way, mean cosine {parallelism(pairs):.2f} (full 768 dimensions)")

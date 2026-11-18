@@ -53,16 +53,18 @@ toc-depth: 1
 \begin{center}
 \begin{tikzpicture}
   \draw[fill=cblue!12, draw=cblue!80!black, thick] (0,0) ellipse (4.3cm and 2.2cm);
-  \draw[fill=corange!15, draw=corange!80!black, thick] (0,-0.28) ellipse (3.55cm and 1.7cm);
-  \draw[fill=cgreen!18, draw=cgreen!80!black, thick] (0,-0.56) ellipse (2.8cm and 1.2cm);
-  \node[font=\footnotesize\bfseries] at (0,1.8) {Artificial intelligence};
-  \node[font=\footnotesize\bfseries] at (0,1.05) {Machine learning};
-  \node[font=\footnotesize\bfseries, align=center] at (0,-0.56) {Deep learning\\ \scriptsize (generative AI: GPT, Gemma, Llama)};
+  \draw[fill=corange!15, draw=corange!80!black, thick] (0,-0.28) ellipse (3.55cm and 1.75cm);
+  \draw[fill=cgreen!18, draw=cgreen!80!black, thick] (0,-0.56) ellipse (2.85cm and 1.3cm);
+  \draw[fill=cpurple!22, draw=cpurple!80!black, thick] (0,-0.86) ellipse (2.15cm and 0.8cm);
+  \node[font=\footnotesize\bfseries] at (0,1.85) {Artificial intelligence};
+  \node[font=\footnotesize\bfseries] at (0,1.2) {Machine learning};
+  \node[font=\footnotesize\bfseries] at (0,0.5) {Deep learning};
+  \node[font=\footnotesize\bfseries, align=center] at (0,-0.86) {Generative AI\\ \scriptsize LLMs: GPT, Gemma, Llama};
 \end{tikzpicture}
 \end{center}
 ```
 <!-- defines: examples -->* **AI**: software that does tasks we call "intelligent"; **ML**: it learns from examples
-* **Deep learning**: ML with many layers — **LLMs** are such models, built on the transformer
+* **Deep learning**: ML with many layers; **generative AI**: models that create new content — **LLMs** are the text kind
 
 ## Five eras of AI
 
@@ -214,43 +216,47 @@ toc-depth: 1
 * Classic software: **data + rules $\to$ answers**; machine learning: **data + answers $\to$ rules**
 * Rules fail where **we know more than we can tell** (Polanyi's paradox): nobody can write the rules that define a good plan, so we show examples instead
 
-## Deep learning: layers that learn their own features
+## Deep learning: layers learn their own features
+
+![Demo D1: layer 1 sees edges, layer 2 strokes and parts, the output gives ten probabilities](plots/01/d_mnist_layers.pdf){width=70%}
+
+* Nobody wrote "look for loops": each layer learns **what helps the next**
+
+## Layer 1 learns edge detectors
+
+![The eight 3×3 filters of layer 1 after training: light = "bright pixel here", dark = "dark pixel here"](plots/01/d_mnist_filters.pdf){width=100%}
+
+* Each filter answers one question: *is there an edge like this in this spot?*
+* They appeared **by themselves**, from 60 000 labelled digits
+
+## From edges to parts to the whole
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}
-  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.15cm}
-  \node[uni=cblue] (a) {\textbf{Raw text}\\ characters};
-  \node[uni=csky, right=4mm of a] (b) {\textbf{Subwords}\\ tokens};
-  \node[uni=cgreen, right=4mm of b] (c) {\textbf{Patterns}\\ grammar, tone};
-  \node[uni=corange, right=4mm of c] (d) {\textbf{Meaning}\\ intent, context};
-  \draw[arc] (a)--(b); \draw[arc] (b)--(c); \draw[arc] (c)--(d);
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}, seg/.style={very thick, cblue!80!black}]
+  \foreach \i/\t/\c in {0/Layer 1: edges/cblue, 1/Layer 2: parts/corange, 2/Output: the whole/cgreen}{
+    \node[draw=\c!75!black, fill=\c!8, rounded corners=3pt, minimum width=2.9cm, minimum height=2.3cm] (b\i) at (\i*3.9,0) {};
+    \node[above=1mm of b\i, font=\footnotesize\bfseries] {\t};}
+  % layer 1: short strokes of four orientations
+  \draw[seg] (-0.8,0.6)--(-0.3,0.6); \draw[seg] (0.3,0.7)--(0.3,0.2); \draw[seg] (-0.7,-0.2)--(-0.3,-0.6); \draw[seg] (0.3,-0.2)--(0.7,-0.6);
+  % layer 2: loops
+  \draw[very thick, corange!80!black] (3.9,0.45) circle (0.38); \draw[very thick, corange!80!black] (3.9,-0.4) circle (0.45);
+  % output: the digit, then its probability
+  \node[font=\fontsize{34}{34}\selectfont\bfseries, text=cgreen!70!black] at (7.8,0.15) {8};
+  \node at (7.8,-0.85) {$p(8) = 0.97$};
+  \draw[flow] (b0)--(b1); \draw[flow] (b1)--(b2);
 \end{tikzpicture}
 \end{center}
 ```
-* "Deep" = many layers; each layer builds a more abstract view, and the network **learns its own features**
-* **2012, AlexNet** (Krizhevsky, Sutskever, Hinton): 15.3 % error on ImageNet, **10.8 points better** than the runner-up; trained on GPUs
-* Why then: large datasets, GPUs, and better training methods
+* Early layers: **simple** and local; later layers: **combinations** of what came before
+* The same hierarchy holds for text: letters, words, phrases, meaning
 
-## From deep learning to the transformer
+## DEMO D1: draw a digit, see the layers
 
-```{=latex}
-\begin{center}
-\begin{tikzpicture}
-  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.35cm}
-  \node[uni=cgray] (a) {\textbf{1990s}\\ RNN, LSTM\\ sequential};
-  \node[uni=cblue, right=4mm of a] (b) {\textbf{2017}\\ Transformer\\ attention};
-  \node[uni=cgreen, right=4mm of b] (c) {\textbf{2018}\\ GPT-1\\ pre-trained};
-  \node[uni=corange, right=4mm of c] (d) {\textbf{2022}\\ ChatGPT\\ chat for all};
-  \draw[arc] (a)--(b); \draw[arc] (b)--(c); \draw[arc] (c)--(d);
-\end{tikzpicture}
-\end{center}
-```
-* Before 2017, sequences were read **token by token**; long texts lost their beginning
-* **"Attention Is All You Need"** (Google, 2017): every token looks at all others **at once** in parallel
-* Stack: **Deep Learning $\to$ Transformer $\to$ Generative AI $\to$ LLMs**
+* `01_mnist_layers.ipynb`: draw a digit with the mouse
+* Watch the activations of each layer and the ten probabilities (97.7 % accuracy, trained in 25 s)
 
-## Discriminative versus generative AI
+## Generative AI: the layer that creates
 
 ```{=latex}
 \begin{center}
@@ -262,7 +268,24 @@ toc-depth: 1
 \end{center}
 ```
 * Discriminative models draw boundaries between known categories
-* Generative models learn text patterns to write new passages — and can invent fiction
+* Generative models learn the **patterns of the data** and write new samples — and can invent fiction
+
+## The stack: from deep learning to LLMs
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \setunirow{11cm}{4}{6mm}\setlength{\unih}{1.9cm}
+  \node[uni=cblue] (a) {\textbf{Deep learning}\\ many layers\\ learn features};
+  \node[uni=cgreen, right=6mm of a] (b) {\textbf{Generative AI}\\ models that\\ create content};
+  \node[uni=corange, right=6mm of b] (c) {\textbf{Transformer}\\ attention\\ architecture (2017)};
+  \node[uni=cpurple, right=6mm of c] (d) {\textbf{LLM}\\ transformer trained\\ on text};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d);
+\end{tikzpicture}
+\end{center}
+```
+* Each box **uses** the previous one: an LLM is a generative transformer made of deep layers
+* Before 2017, sequences were read token by token; the transformer lets **every token look at all others at once**
 
 ## Model sizes: tiny, small, large
 
@@ -297,14 +320,27 @@ toc-depth: 1
 
 ## Tokens: the pieces of text
 
-| Text | Tokens (typical split) | Count |
-|:--------------------------------------|:-----------------------------------------|:-------------:|
-| plan | plan | 1 |
-| execution | execu · tion | 2 |
-| Plano n.º 8902 | Pl · ano · n · .º · 89 · 02 | 6 |
-| *1 page of text (500 words)* | | about 670 |
-
-* Rule of thumb: **750 words are about 1000 tokens**; splits differ per model and per language
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}, tok/.style={draw, rounded corners=2pt, minimum height=0.65cm, inner sep=4pt, font=\footnotesize\ttfamily}]
+  \node[font=\normalsize\bfseries] (w1) at (2.2,2.6) {running};
+  \node[font=\normalsize\bfseries] (w2) at (7.6,2.6) {dropping};
+  \node[tok, fill=cblue!20, draw=cblue!80!black] (a1) at (0.9,1.2) {run};
+  \node[tok, fill=cgray!15, draw=cgray!80!black, right=1mm of a1] (a2) {n};
+  \node[tok, fill=corange!30, draw=corange!80!black, right=1mm of a2] (a3) {ing};
+  \node[tok, fill=cgreen!20, draw=cgreen!80!black] (b1) at (6.1,1.2) {drop};
+  \node[tok, fill=cgray!15, draw=cgray!80!black, right=1mm of b1] (b2) {p};
+  \node[tok, fill=corange!30, draw=corange!80!black, right=1mm of b2] (b3) {ing};
+  \draw[flow] (w1)--(2.2,1.6); \draw[flow] (w2)--(7.6,1.6);
+  \node[draw=black!50, rounded corners=3pt, fill=black!4, minimum width=9cm, minimum height=0.75cm] (v) at (4.5,-0.4) {vocabulary stored once:\;\texttt{run}\;\texttt{drop}\;\texttt{n}\;\texttt{p}\;\textbf{\texttt{ing}}};
+  \draw[dashed, corange!80!black] (a3.south)--(5.0,-0.05); \draw[dashed, corange!80!black] (b3.south)--(5.0,-0.05);
+  \node[text=black!70] at (4.5,-1.3) {6 pieces, 5 stored tokens: the \texttt{ing} piece is \textbf{reused}};
+\end{tikzpicture}
+\end{center}
+```
+* The model reads **pieces**, not words: frequent pieces are stored once and recombined
+* A new word costs few new pieces (*jumping* = `jump` + `ing`). Real splits vary by model and language
+* Rule of thumb: **750 words are about 1000 tokens**
 
 ## Latent (embedding) space
 
@@ -322,32 +358,95 @@ toc-depth: 1
 \end{tikzpicture}
 \end{center}
 ```
-* Every text becomes a **vector**: a position in a space of thousands of dimensions
+* Every text becomes a **vector**: a position in a space of hundreds of dimensions
 * Similar meanings sit close: *objective* near *goal*, *budget* near *cost*
-* This is why the model "understands" paraphrases: same region, different words
 
 ## A real latent space
 
-![24 sentences of four office topics, 768 numbers each, squeezed to 2 by three methods: the groups appear without being told](plots/01/d1_embeddings.pdf){width=78%}
+![24 sentences of four office topics, 768 numbers each, squeezed to 2 by three methods: the groups appear without being told](plots/01/d1_embeddings.pdf){width=70%}
 
-* Sentences of the same topic land closer; flattening **loses information**, so the three pictures differ
+* Real results of `embeddinggemma-300m`; flattening **loses information**
+
+## Words as arrows: man, woman, king, queen
+
+:::: {.columns}
+::: {.column width="44%"}
+![Four real word embeddings in 2D: the same arrow takes man to woman and king to queen](plots/01/d1_embeddings_analogy.pdf){width=100%}
+:::
+::: {.column width="52%"}
+* *Woman − man* and *queen − king* are **parallel arrows**: gender is a direction
+* `king − man + woman` lands closest to **queen** (cosine 0.54)
+* Nobody taught the model this: it came from how words are used
+:::
+::::
+
+## Add a third direction: boy, girl, prince, princess
+
+![Eight words on three axes estimated from the real embeddings: gender, royalty, age](plots/01/d1_embeddings_analogy3d.pdf){width=52%}
+
+* Same-colour arrows are **roughly** parallel (cosine 0.39, 0.47, 0.16): a noisy cube
+
+## DEMO D2: the embedding space of words
+
+* `02_embeddings.ipynb`: 24 sentences and 8 words embedded by `embeddinggemma-300m` on the NPU
+* PCA, NNMF and an autoencoder; the analogy in 2D and 3D
+
+## A latent space you can read: movies and users
+
+:::: {.columns}
+::: {.column width="52%"}
+![6 users and 8 movies encoded into the same 2D plane from a table of star ratings (synthetic)](plots/01/d1_latent_movies.pdf){width=100%}
+:::
+::: {.column width="44%"}
+* Only a table of stars goes in; **2 numbers per movie and per user** come out
+* A user sits near the movies they like; similar movies sit together
+* 2 numbers rebuild the ratings to within 0.12 stars
+* The axes have **no names**: we add *action* and *romance*
+:::
+::::
+
+## DEMO D3: movies and users in 2D
+
+* `03_latent_movies.ipynb`: the ratings table, the 2D encoding, a hidden rating predicted from it
+* Eva on *Titanic*: hidden rating 3.4, predicted from the latent space 3.7
 
 ## Attention: which tokens matter?
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}
-  \node[fillbox=cblue, text width=2.4cm] (ctx) {Context\\ the words so far};
-  \node[fillbox=corange, text width=2.4cm, right=8mm of ctx] (att) {Attention\\ weights};
-  \node[fillbox=cgreen, text width=2.4cm, right=8mm of att] (out) {Next token\\ distribution};
-  \draw[flow] (ctx) -- node[note, above] {sees all} (att);
-  \draw[flow] (att) -- node[note, above] {weighted} (out);
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}, tk/.style={inner sep=2pt}]
+  \node[tk] (t0) at (0,0) {The};
+  \foreach \w [count=\i from 1, remember=\i as \j (initially 0)] in {animal, didn't, cross, the, street, because, it, was, too, tired}{
+    \node[tk, right=2.2mm of t\j] (t\i) {\w};}
+  \node[tk, draw=corange!80!black, fill=corange!25, rounded corners=2pt] at (t7) {it};
+  \draw[corange!85!black, line width=2.2pt, -{Latex[length=2mm]}] (t7.north) to[out=110, in=70, looseness=1.4] node[above, text=black]{0.55} (t1.north);
+  \draw[corange!85!black, line width=1.2pt, -{Latex[length=2mm]}] (t7.north) to[out=70, in=110, looseness=1.1] node[above, text=black]{0.25} (t10.north);
+  \draw[corange!85!black, line width=0.6pt, -{Latex[length=2mm]}] (t7.north) to[out=125, in=60, looseness=1.0] node[above left, text=black, pos=0.55]{0.08} (t5.north);
+  \node[below=4mm of t5, text=black!70] {illustrative weights: what does \emph{it} refer to?};
 \end{tikzpicture}
 \end{center}
 ```
-* Attention lets each token look at **all** others and decide what is relevant
-* This is the "transformer" (2017): the idea that made today's models possible
-* It is why the model can keep a thread through a long document
+* Each token gets one **weight per other token**; weights sum to 1
+* The line of sight is **learned**, not programmed
+
+## Attention in a few lines: Fibonacci
+
+:::: {.columns}
+::: {.column width="48%"}
+![Average attention per position: clean window (left), older numbers smudged (right)](plots/01/d_attention_fib_weights.pdf){width=100%}
+:::
+::: {.column width="48%"}
+* Task: given $K = 6$ numbers, give the next Fibonacci-like number
+* Clean windows: **any two neighbours** suffice, so attention spreads (0.31 on the last two)
+* Smudged older numbers: attention **finds** the reliable last two (0.68)
+* On starts 100× larger the relative error is 0.0033
+:::
+::::
+
+## DEMO D4: an attention layer on Fibonacci numbers
+
+* `04_attention_fibonacci.ipynb`: a one-layer model trains in seconds (Keras, CPU)
+* Try your own sequence; try one that is **not** Fibonacci and watch the rule fail
 
 ## The transformer: attention in one picture
 
@@ -500,6 +599,16 @@ toc-depth: 1
 * Hands up: who remembers it?
 * Everything since the warm-up slide was *more text in the session* — your own context window
 
+## DEMO D6: the model does not remember
+
+![Memory test: correct card while the window holds, refusal once the turns are cut](plots/01/d1_memory_curve.pdf){width=48%}
+
+## The demo, step by step
+
+* Start a new conversation; give it three facts
+* Start a **second** conversation: ask for the facts again — it does not know them
+* Lesson: the context window is the only memory; your documents must travel with the task
+
 # The tools
 
 ## The assistant landscape
@@ -527,6 +636,12 @@ toc-depth: 1
 * **Local**: smaller models on a dedicated neural chip (NPU); data never leaves the laptop
 * This course: **goose** desktop with a local model on a neural chip for the live demos
 * Same workflow either way — only the quality and the confidentiality change
+
+## Your trainer's setup: goose on a local NPU
+
+* **goose** (GUI) driving **gemma4-it:e2b** on the machine's NPU (FastFlowLM), with **skynet** (`SKYNET_API_KEY`) as remote fallback for larger models
+* The local model never leaves this laptop; stop FLM (`make flm-down`) when finished or switching to `skynet`
+* Watch what matters: the agent **deciding** which tool to call, and its **plan**
 
 ## LLM versus agent
 
@@ -699,6 +814,11 @@ toc-depth: 1
 * **Richard Bellman**: 10 points per axis need **$10^{10}$ points** in 10 dimensions
 * In 768-D embeddings (DEMO D1), distances blur — models only generalise near training data
 
+## DEMO D9: the curse of dimensionality
+
+* `09_curse_of_dimensionality.ipynb`: pure NumPy sweep from 2 to 768 dimensions (`d1_curse.pdf`)
+* Shows why distance contrast collapses in 768-D embedding spaces
+
 ## Models are lossy simplifications
 
 * Every model is a **compressed, lossy map** of reality — never the territory itself
@@ -721,6 +841,11 @@ toc-depth: 1
 * Long unverified drafts almost **certainly** contain errors
 :::
 ::::
+
+## DEMO D5: compounding errors and hallucinations
+
+* `05_compounding_hallucination.ipynb`: $p^n$ decay curve (`d1_compounding.pdf`) plus invented traps (`gemma4-it:e2b`)
+* Pushing after a refusal triggers fabricated details (`skynet` fallback optional)
 
 ## Why models invent — and where it bites
 
@@ -827,6 +952,11 @@ toc-depth: 1
 
 * At every turn the program sends the **whole history** again; the model cannot tell which turns it wrote
 * Whoever controls the history (a plug-in, a shared chat, a pasted "conversation") controls the assistant
+
+## DEMO D7: rewriting the chat history
+
+* `07_history_tampering.ipynb`: replaces step 2 in the conversation history on `gemma4-it:e2b`
+* Demonstrates statelessness: the model treats the injected text as its own prior answer
 
 ## Context poisoning: what to do
 
@@ -1112,54 +1242,6 @@ toc-depth: 1
 * The summary of the **work** (not only of the meeting) becomes the hand-over note
 * Check against the minutes: every **name, date and number** must be in the source; open each file once
 * Keep the two prompts: next time it is one click — that is a **skill**
-
-# Live demo
-
-## Live demos: map to today's concepts
-
-| Demo | Notebook | Concept demonstrated |
-|:------|:---------------------------------|:---------------------------------------|
-| **D1** | `01_embeddings.ipynb` | latent space & 768-D semantic grouping |
-| **D2** | `02_memory_loss.ipynb` | context window & "remember this card" |
-| **D3** | `03_curse_of_dimensionality.ipynb` | distance collapse in 768 dimensions |
-| **D4** | `04_compounding_hallucination.ipynb` | $p^n$ decay & trap questions (FLM/`skynet`) |
-| **D5** | `05_history_tampering.ipynb` | statelessness & history tampering |
-
-## Your trainer's setup: goose on a local NPU
-
-* **goose** (GUI) driving **gemma4-it:e2b** on the machine's NPU (FastFlowLM), with **skynet** (`SKYNET_API_KEY`) as remote fallback for larger models
-* The local model never leaves this laptop; stop FLM (`make flm-down`) when finished or switching to `skynet`
-* Watch what matters: the agent **deciding** which tool to call, and its **plan**
-
-## DEMO D1: a first structured outline
-
-* Give goose the synthetic activity list; ask for a **structured plan outline**
-* Break it on purpose: ask for objectives and **verify them against the source**
-
-## DEMO D2: the model does not remember
-
-![Memory test: correct card while the window holds, refusal once the turns are cut](plots/01/d1_memory_curve.pdf){width=48%}
-
-## DEMO D3: the curse of dimensionality
-
-* `03_curse_of_dimensionality.ipynb`: pure NumPy sweep from 2 to 768 dimensions (`d1_curse.pdf`)
-* Shows why distance contrast collapses in 768-D embedding spaces
-
-## DEMO D4: compounding errors and hallucinations
-
-* `04_compounding_hallucination.ipynb`: $p^n$ decay curve (`d1_compounding.pdf`) plus invented traps (`gemma4-it:e2b`)
-* Pushing after a refusal triggers fabricated details (`skynet` fallback optional)
-
-## DEMO D5: rewriting the chat history
-
-* `05_history_tampering.ipynb`: replaces step 2 in the conversation history on `gemma4-it:e2b`
-* Demonstrates statelessness: the model treats the injected text as its own prior answer
-
-## The demo, step by step
-
-* Start a new conversation; give it three facts
-* Start a **second** conversation: ask for the facts again — it does not know them
-* Lesson: the context window is the only memory; your documents must travel with the task
 
 # Practice and close
 
