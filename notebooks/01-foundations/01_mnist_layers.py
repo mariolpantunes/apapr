@@ -1,12 +1,12 @@
 # %% [markdown]
 # # DEMO D1 — What does each layer of a neural network learn? (trainer notebook)
 #
-# A small convolutional network (Keras 3, JAX backend, CPU) learns to read handwritten digits (MNIST).
-# Nobody tells it which features to use: the first layer discovers **edge detectors**, the second layer combines
-# edges into **strokes and parts**, and the last layers turn those parts into **ten probabilities**.
+# A small neural network (Keras 3, JAX backend, CPU) learns to read handwritten digits (MNIST).
+# Nobody tells it which features to use: the first layer discovers **stroke detectors**, the second layer combines
+# strokes into **parts**, and the last layers turn those parts into **ten probabilities**.
 #
-# 1. load the stored network (if its file is missing it is trained once, about 25 s, and stored);
-# 2. look at what the first layer learned (its filters);
+# 1. load the stored network (if its file is missing it is trained once, about 30 s, and stored);
+# 2. look at what the first layer learned (its weights as pictures);
 # 3. draw your own digit and watch the activations of every layer and the final probabilities.
 #
 # Needs no model server. Only the trained network is stored (`assets/models/`); every plot and number below is recomputed on each run.
@@ -32,18 +32,15 @@ CLASSES = [str(i) for i in range(10)]
 
 # %% [markdown]
 # ## The network
-# Two convolution layers (small windows that slide over the image) followed by a decision layer.
-# Total: 14 410 trainable weights — about a hundred thousand times smaller than a billion-parameter model than a language model, same principle.
+# A small fully connected network (an MLP): 784 pixels -> 32 neurons -> 16 neurons -> 10 probabilities.
+# Total: 25 818 weights — a billion-parameter language model is about forty thousand times larger, same principle.
 
 # %%
 def build():
     inp = keras.Input((28, 28, 1))
-    x = layers.Conv2D(8, 3, activation="relu", name="conv1")(inp)
-    x = layers.MaxPooling2D(2, name="pool1")(x)
-    x = layers.Conv2D(16, 3, activation="relu", name="conv2")(x)
-    x = layers.MaxPooling2D(2, name="pool2")(x)
-    x = layers.Flatten()(x)
-    x = layers.Dense(32, activation="relu", name="dense")(x)
+    x = layers.Flatten()(inp)
+    x = layers.Dense(32, activation="relu", name="layer1")(x)
+    x = layers.Dense(16, activation="relu", name="layer2")(x)
     out = layers.Dense(10, activation="softmax", name="probs")(x)
     return keras.Model(inp, out)
 
@@ -54,11 +51,11 @@ xtr, xte = (xtr / 255.0)[..., None].astype("float32"), (xte / 255.0)[..., None].
 
 def fit(m):
     m.compile("adam", "sparse_categorical_crossentropy", metrics=["accuracy"])
-    m.fit(xtr, ytr, epochs=3, batch_size=128, validation_split=0.1, verbose=2)
+    m.fit(xtr, ytr, epochs=15, batch_size=128, validation_split=0.1, verbose=2)
 
 
 model = build()
-load_or_fit(model, "mnist_cnn", fit)
+load_or_fit(model, "mnist_mlp", fit)
 model.compile("adam", "sparse_categorical_crossentropy", metrics=["accuracy"])
 print("test accuracy: %.4f" % model.evaluate(xte, yte, verbose=0)[1])
 # ten sample digits, one per class (the first of each class in the test set)
@@ -67,25 +64,27 @@ samples = {"x": xte[idx], "y": yte[idx]}
 model.summary()
 
 # %% [markdown]
-# ## Layer 1 learned edge detectors
-# Each square is a 3x3 window of weights. Light pixels = "this pixel should be bright", dark = "dark".
-# Nobody drew them: they appear because edges help to tell digits apart.
+# ## What layer 1 learned
+# Each of the 32 neurons of layer 1 looks at all 784 pixels. Its 784 weights, drawn as a 28x28 picture, show what it looks for:
+# red = "a bright pixel here raises me", blue = "a bright pixel here lowers me". Nobody drew them.
 
 # %%
-w = model.get_layer("conv1").get_weights()[0][:, :, 0, :]
-f, axes = ap.fig("full", 1.3, ncols=8, squeeze=False)
-for i, ax in enumerate(axes[0]):
-    ax.imshow(w[:, :, i], cmap="gray")
-    ax.set_title(f"filter {i + 1}", fontsize=6)
+w = model.get_layer("layer1").get_weights()[0].reshape(28, 28, 32)
+order = np.argsort(w.reshape(-1, 32).std(0))[::-1][:8]  # the eight most contrasted neurons
+f, axes = ap.fig("full", 2.2, ncols=4, nrows=2, squeeze=False)
+for ax, i in zip(axes.ravel(), order):
+    m = np.abs(w[:, :, i]).max()
+    ax.imshow(w[:, :, i], cmap="RdBu_r", vmin=-m, vmax=m)
+    ax.set_title(f"neuron {i + 1}", fontsize=6)
     ax.axis("off")
 ap.save(f, "d_mnist_filters")
 
 # %% [markdown]
 # ## Activations of every layer for one digit
-# `probe(img)` returns the activation maps of conv1, conv2 and the ten output probabilities for a 28x28 image.
+# `probe(img)` returns the activity of the 32 + 16 neurons and the ten output probabilities for a 28x28 image.
 
 # %%
-probe_model = keras.Model(model.input, [model.get_layer(n).output for n in ("conv1", "conv2", "probs")])
+probe_model = keras.Model(model.input, [model.get_layer(n).output for n in ("layer1", "layer2", "probs")])
 
 
 def probe(img):
@@ -95,29 +94,22 @@ def probe(img):
 
 def show(img, name=None):
     a1, a2, p = probe(img)
-    f = plt.figure(figsize=(ap.FULL, 2.6))
-    gs = f.add_gridspec(3, 8, height_ratios=[1, 1, 1])
+    f = plt.figure(figsize=(ap.FULL, 1.5))
+    gs = f.add_gridspec(1, 4, width_ratios=[1, 3, 2, 2.4], wspace=0.55)
     ax = f.add_subplot(gs[0, 0])
     ax.imshow(img, cmap="gray")
     ax.set_title("input", fontsize=6)
     ax.axis("off")
-    for i in range(8):
-        a = f.add_subplot(gs[1, i])
-        a.imshow(a1[:, :, i], cmap="viridis")
-        a.axis("off")
-        if i == 0:
-            a.set_title("layer 1: edges", fontsize=6, loc="left")
-    order = np.argsort(a2.reshape(-1, a2.shape[-1]).max(0))[::-1][:8]
-    for j, k in enumerate(order):
-        a = f.add_subplot(gs[2, j])
-        a.imshow(a2[:, :, k], cmap="viridis")
-        a.axis("off")
-        if j == 0:
-            a.set_title("layer 2: strokes and parts (8 strongest of 16)", fontsize=6, loc="left")
-    bx = f.add_subplot(gs[0, 2:])
+    for col, (vals, title) in enumerate([(a1, "layer 1: 32 neurons"), (a2, "layer 2: 16 neurons")], start=1):
+        b = f.add_subplot(gs[0, col])
+        b.bar(range(len(vals)), vals, color="#0072B2" if col == 1 else "#E69F00", width=0.8)
+        b.set_title(title, fontsize=6)
+        b.set_xticks([])
+        b.tick_params(labelsize=6)
+    bx = f.add_subplot(gs[0, 3])
     bx.bar(CLASSES, p, color=["#009E73" if i == p.argmax() else "#8C8C8C" for i in range(10)])
     bx.set_ylim(0, 1)
-    bx.set_title("output: probability of each digit", fontsize=6)
+    bx.set_title("output: ten probabilities", fontsize=6)
     bx.tick_params(labelsize=6)
     if name:
         ap.save(f, name)
@@ -145,7 +137,7 @@ print("predicted:", pred)
 # %%
 def to_mnist(rgba):
     """Canvas pixels -> 28x28 image in the MNIST style: digit scaled into 20x20, centred by centre of mass."""
-    g = rgba[..., 3].astype("float32") / 255.0 if rgba[..., 3].max() > 0 else rgba[..., 0].astype("float32") / 255.0
+    g = rgba[..., :3].astype("float32").mean(-1) / 255.0  # the canvas is opaque: white strokes on black
     ys, xs = np.nonzero(g > 0.1)
     if len(ys) == 0:
         return np.zeros((28, 28), "float32")

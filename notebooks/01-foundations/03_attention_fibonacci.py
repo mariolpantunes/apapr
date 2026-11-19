@@ -1,5 +1,5 @@
 # %% [markdown]
-# # DEMO D4 — An attention layer learns to read the right numbers (trainer notebook)
+# # DEMO D3 — An attention layer learns to read the right numbers (trainer notebook)
 #
 # Task: given the last **K numbers** of a Fibonacci-like sequence (each number is the sum of the two before it), predict the next one.
 # The model has one **attention layer** and one output layer. Nobody tells it that the answer is "the last two numbers added":
@@ -97,9 +97,9 @@ f, axes = ap.fig("col", 1.8, ncols=2, sharey=True)
 for ax, w, title in zip(axes, (w_clean, w_smudge), ("clean", "smudged")):
     ax.bar(range(1, K + 1), w, color=["#8C8C8C"] * (K - 2) + ["#009E73"] * 2)
     ax.set_title(title)
-    ax.set_xlabel("position (newest right)")
     ax.set_xticks(range(1, K + 1))
 axes[0].set_ylabel("attention weight")
+f.supxlabel("position in the window (newest on the right)", fontsize=6.5, y=-0.06)
 ap.save(f, "d_attention_fib_weights")
 
 # %% [markdown]

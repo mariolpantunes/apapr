@@ -1,186 +1,68 @@
 # %% [markdown]
-# # DEMO D2 — What does a model "see" in a sentence? (trainer notebook)
+# # DEMO D2 — Embedding (latent) space: words, then movies and users (trainer notebook)
 #
-# A model turns every text into a long list of numbers, an **embedding** (a point in a latent space with hundreds of dimensions).
-# Text used in similar ways lands near each other. We ask the local embedding model of the FLM stack (`embed-gemma:300m`,
-# 768 numbers per text) for the vectors of 24 short sentences about four topics of office work and squeeze them to 2D three ways, to *look* at the latent space:
+# A model turns every item into a short list of numbers, an **embedding** (a point in a **latent space**; for this course the two names mean the same).
+# Items used in similar ways land near each other. Two examples, both squeezed to 2D and 3D with **PCA** (the directions with the most variation):
 #
-# - **PCA**: the two directions with the most variation (linear, fast);
-# - **NNMF**: non-negative matrix factorisation, each text is a mix of two non-negative "parts" (pyNNMF);
-# - **Autoencoder**: a small network that learns to rebuild the vector from only 2 numbers.
+# 1. **Words**: real 768-number embeddings of man, woman, king, queen (2D), then boy, girl, prince, princess (3D), from the local `embed-gemma:300m` model of the FLM stack;
+# 2. **Movies and users**: the Netflix-prize idea, a table of star ratings becomes one 2D plane holding both (SVD, pure numpy).
 #
-# Needs: the FLM stack up (`make flm-up`). Live and full runs are the same (about 10 s).
+# Needs for part 1: the FLM stack up (`make flm-up`). Runs in about 5 s.
 
 # %%
 import os
 
+import matplotlib.pyplot as plt
 import numpy as np
 import requests
-from pynnmf import nmf_mu
 from sklearn.decomposition import PCA
-from sklearn.metrics import silhouette_score
-from sklearn.neural_network import MLPRegressor
 
 from apapr import plotlib as ap
 from apapr.models import FLM
 
 ap.setup("01")
 URL = os.environ.get("FLM_BASE_URL", "http://localhost:52625/v1")
-GROUPS = {
-    "travel": [
-        "The flight to Lisbon leaves at seven in the morning.",
-        "Book a hotel near the conference venue.",
-        "The train ticket costs forty euros.",
-        "Her passport expires next spring.",
-        "The taxi picked us up at the airport.",
-        "We arrived at the hotel after midnight.",
-    ],
-    "IT support": [
-        "The printer on the second floor is offline.",
-        "Reset your password using the self-service portal.",
-        "The server was restarted during the night.",
-        "A new laptop was installed on her desk.",
-        "The wifi connection drops in the meeting room.",
-        "Please update the software before Friday.",
-    ],
-    "meetings": [
-        "The council meets on the first Monday of the month.",
-        "Minutes of the meeting were circulated today.",
-        "The agenda includes the budget revision.",
-        "She chairs the coordination meeting at ten.",
-        "The meeting approved the recruitment calendar.",
-        "Attendance was recorded by the secretary.",
-    ],
-    "budget": [
-        "The invoice was charged to the training budget.",
-        "The procurement office opened a tender.",
-        "The laptop costs 799 euros plus tax.",
-        "The payment order needs two signatures.",
-        "The budget line was exceeded by 3 percent.",
-        "An audit reviews all expense documents.",
-    ],
-}
-SENTENCES = [w for ws in GROUPS.values() for w in ws]
-# the classic example: two axes, gender and royalty
 WORDS = ["man", "woman", "boy", "girl", "king", "queen", "prince", "princess"]
-LABELS = [g for g, ws in GROUPS.items() for _ in ws]
 
 # %% [markdown]
 # ## Real embeddings from the local model
-# One request, 24 vectors of 768 numbers. Nothing is invented here: these are the numbers the model uses.
+# One request, 8 vectors of 768 numbers. Nothing is invented here: these are the numbers the model uses.
 
 # %%
 def embed(texts):
-    """Unit-length embeddings from the FLM endpoint (a failed call returns None)."""
-    try:
-        r = requests.post(f"{URL}/embeddings", json={"model": FLM["embed"], "input": texts}, timeout=120).json()
-        x = np.array([d["embedding"] for d in r["data"]])
-        return x / np.linalg.norm(x, axis=1, keepdims=True)
-    except (requests.RequestException, KeyError, ValueError):
-        return None
+    r = requests.post(f"{URL}/embeddings", json={"model": FLM["embed"], "input": texts}, timeout=120).json()
+    x = np.array([d["embedding"] for d in r["data"]])
+    return x / np.linalg.norm(x, axis=1, keepdims=True)
 
 
-def spread(x):
-    """Mean cosine between different rows: the embeddings of different words are never nearly identical."""
-    c = x @ x.T
-    return (c.sum() - len(x)) / (len(x) * (len(x) - 1))
-
-
-def healthy_words(x):
-    return spread(x) < 0.97  # degraded vectors: every word almost identical (cosine > 0.99)
-
-
-def healthy_sentences(x):
-    """Sentences of the same topic must be clearly closer than sentences of different topics."""
-    c, lab = x @ x.T, np.array(LABELS)
-    same = np.mean([c[i, j] for i in range(len(lab)) for j in range(i) if lab[i] == lab[j]])
-    diff = np.mean([c[i, j] for i in range(len(lab)) for j in range(i) if lab[i] != lab[j]])
-    return same - diff > 0.03  # degraded vectors give a gap near 0 (live: about 0.08)
-
-
-def get(name, texts, ok):
-    """Embeddings of one part, always live from the FLM model. A stopped or degraded endpoint stops the demo with a hint."""
-    x = embed(texts)
-    if x is None:
-        raise RuntimeError("FLM embedding endpoint not reachable: run `make flm-up`")
-    if not ok(x):
-        # Known issue of the FLM NPU runtime: after ~25 texts the endpoint can return near-identical vectors.
-        raise RuntimeError("FLM embedding endpoint is degraded (near-identical vectors): run `make flm-down flm-up` and start again")
-    print(f"{name}: from the live FLM model ({FLM['embed']})")
-    return x
-
-
-W = get("words", WORDS, healthy_words)  # words first: they are few, and the endpoint is good only at the start
-X = get("sentences", SENTENCES, healthy_sentences)
-print(X.shape, "-> every sentence is a point in", X.shape[1], "dimensions")
-
-# %% [markdown]
-# ## Three ways to squeeze 768 numbers into 2
-# NNMF needs non-negative numbers, so we shift the matrix by its minimum first (the geometry is unchanged).
-
-# %%
-pca = PCA(n_components=2, random_state=0).fit_transform(X)
-_, w, _, _ = nmf_mu(X - X.min(), 2, n=500, seed=0, init="nndsvd")
-ae = MLPRegressor(hidden_layer_sizes=(64, 2, 64), activation="tanh", max_iter=3000, random_state=0).fit(X, X)
-code = np.tanh(np.tanh(X @ ae.coefs_[0] + ae.intercepts_[0]) @ ae.coefs_[1] + ae.intercepts_[1])
-lab = np.array(LABELS)
-
-
-def nn1(z):
-    """Share of points whose nearest neighbour (in this picture) has the same topic."""
-    dist = np.linalg.norm(z[:, None] - z[None], axis=2)
-    np.fill_diagonal(dist, np.inf)
-    return float(np.mean(lab[dist.argmin(1)] == lab))
-
-
-print("topic separation: silhouette (1 = perfect, 0 = mixed) and nearest neighbour of the same topic")
-print("  full 768 dimensions", round(silhouette_score(X, LABELS), 2), round(nn1(X), 2))
-for name, xy in [("PCA", pca), ("NNMF", w), ("Autoencoder", code)]:
-    print(" ", name, "in 2D", round(silhouette_score(xy, LABELS), 2), round(nn1(xy), 2))
-
-# %%
-colors = dict(zip(GROUPS, [ap.GREEN, ap.BLUE, ap.ORANGE, ap.RED], strict=True))
-f, axes = ap.fig("full", 1.9, ncols=3)
-for ax, (name, xy) in zip(axes, [("PCA", pca), ("NNMF", w), ("Autoencoder", code)], strict=True):
-    for g in GROUPS:
-        idx = [i for i, lab in enumerate(LABELS) if lab == g]
-        ax.scatter(xy[idx, 0], xy[idx, 1], s=14, color=colors[g], label=g, edgecolor="white", linewidth=0.3)
-    ax.set(title=name, xticks=[], yticks=[])
-axes[1].legend(
-    loc="upper center", bbox_to_anchor=(0.5, -0.04), ncol=4, fontsize=6, handletextpad=0.2, columnspacing=1.0
-)
-ap.save(f, "d1_embeddings")
-
-# %% [markdown]
-# ## What to say in class
-# - The model was never told "budget is a topic": the groups appear by themselves, because sentences used in similar places are close.
-# - The three methods draw different pictures of the same 768-dimensional cloud; the groups survive in all of them.
-# - Questions of a user are placed in the same space: the answer is built from what lies close to it.
-
-# %% [markdown]
-# ## The classic example: man, woman, king, queen
-# Eight words with two hidden axes, **gender** (man/woman, boy/girl, king/queen, prince/princess) and **royalty** (man/king,
-# woman/queen, boy/prince, girl/princess). Nobody told the model about the axes: if its latent space captured them, the arrows
-# of the same kind come out parallel, and `king - man + woman` lands near `queen`.
-
-# %%
-pw = PCA(n_components=2, random_state=0).fit_transform(W)
+try:
+    W = embed(WORDS)
+except (requests.RequestException, KeyError, ValueError) as e:
+    raise RuntimeError("FLM embedding endpoint not reachable: run `make flm-up`") from e
+if (W @ W.T).sum() - len(W) > 0.97 * len(W) * (len(W) - 1):
+    raise RuntimeError("FLM embedding endpoint is degraded (near-identical vectors): run `make flm-down flm-up`")
 Wc = W - W.mean(axis=0)  # single words share a large common part: remove it before comparing
 vec = dict(zip(WORDS, Wc, strict=True))
+print(W.shape, "-> every word is a point in", W.shape[1], "dimensions")
+GENDER = [("man", "woman"), ("boy", "girl"), ("king", "queen"), ("prince", "princess")]
+ROYALTY = [("man", "king"), ("woman", "queen"), ("boy", "prince"), ("girl", "princess")]
+AGE = [("boy", "man"), ("girl", "woman"), ("prince", "king"), ("princess", "queen")]
+
+# %% [markdown]
+# ## Words in 2D: man, woman, king, queen
+# PCA keeps the two directions of largest variation of the four vectors. If the space captured *gender* and *royalty*,
+# the arrow man→woman is parallel to king→queen, and `king - man + woman` lands near `queen`.
+
+# %%
 target = vec["king"] - vec["man"] + vec["woman"]
 others = [w for w in WORDS if w not in ("king", "man", "woman")]
 cos = {w: float(vec[w] @ target / (np.linalg.norm(vec[w]) * np.linalg.norm(target))) for w in others}
-print(
-    "king - man + woman is closest to:",
-    sorted(cos, key=cos.get, reverse=True)[:3],
-    {w: round(c, 2) for w, c in cos.items()},
-)
+print("king - man + woman is closest to:", sorted(cos, key=cos.get, reverse=True)[:3], {w: round(c, 2) for w, c in cos.items()})
 f, ax = ap.fig("col", 2.2)
-GENDER = [("man", "woman"), ("boy", "girl"), ("king", "queen"), ("prince", "princess")]
-ROYALTY = [("man", "king"), ("woman", "queen"), ("boy", "prince"), ("girl", "princess")]
-words = ["man", "woman", "king", "queen"]
-idx = [WORDS.index(w) for w in words]
-xy = dict(zip(words, PCA(n_components=2, random_state=0).fit_transform(W[idx]), strict=True))
+four = ["man", "woman", "king", "queen"]
+pca2 = PCA(n_components=2, random_state=0).fit(Wc[[WORDS.index(w) for w in four]])
+xy = dict(zip(four, pca2.transform(Wc[[WORDS.index(w) for w in four]]), strict=True))
+print("PCA 2D keeps %.0f%% of the variation of these four words" % (100 * pca2.explained_variance_ratio_.sum()))
 for pairs, color in [(GENDER, ap.RED), (ROYALTY, ap.BLUE)]:
     for a, b in pairs:
         if a in xy and b in xy:
@@ -196,41 +78,144 @@ ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=7, f
 ap.save(f, "d1_embeddings_analogy")
 
 # %% [markdown]
-# ## Add a third direction: 3D
-# With `boy`, `girl`, `prince`, `princess` the eight words form a **cube**: one edge direction is gender, one is royalty, and the
-# third is **age** (adult vs child). We estimate the three directions from the real embeddings (the mean arrow of each kind) and project the eight words on them; arrows of the same kind stay roughly parallel.
+# ## Words in 3D: add boy, girl, prince, princess
+# Eight words, PCA to three dimensions: the arrows of one kind stay roughly parallel, the points form a (slightly bent) **cube** with gender,
+# royalty and age as edges. The axes of PCA have no names: we name them after looking.
 
 # %%
-import matplotlib.pyplot as plt  # noqa: E402
-
-GENDER_AX = [("man", "woman"), ("boy", "girl"), ("king", "queen"), ("prince", "princess")]
-AGE = [("boy", "man"), ("girl", "woman"), ("prince", "king"), ("princess", "queen")]
-d = lambda a, b: Wc[WORDS.index(b)] - Wc[WORDS.index(a)]  # noqa: E731
-axes3 = [np.mean([d(a, b) for a, b in pairs], axis=0) for pairs in (GENDER_AX, ROYALTY, AGE)]
-Q, _ = np.linalg.qr(np.array(axes3).T)  # three orthonormal directions: gender, royalty, age
-p3 = Wc @ Q
-xyz = dict(zip(WORDS, p3, strict=True))
-f = plt.figure(figsize=(ap.FULL, 2.7))
+pca3 = PCA(n_components=3, random_state=0).fit(Wc)
+xyz = dict(zip(WORDS, pca3.transform(Wc), strict=True))
+print("PCA 3D keeps %.0f%% of the variation of the eight words" % (100 * pca3.explained_variance_ratio_.sum()))
+f = plt.figure(figsize=(2.1, 2.0))
 ax = f.add_subplot(projection="3d")
-for pairs, color in [(GENDER_AX, ap.RED), (ROYALTY, ap.BLUE), (AGE, ap.GREEN)]:
+for pairs, color in [(GENDER, ap.RED), (ROYALTY, ap.BLUE), (AGE, ap.GREEN)]:
     for a, b in pairs:
         ax.plot(*zip(xyz[a], xyz[b]), color=color, lw=1.2, alpha=0.85)
 for w, (x, y, z) in xyz.items():
     ax.scatter([x], [y], [z], s=16, color="black")
-    ax.text(x, y, z + 0.02, w, fontsize=8, ha="center")
-ax.set(xticks=[], yticks=[], zticks=[], xlabel="gender", ylabel="royalty", zlabel="age")
+    ax.text(x, y, z + 0.02, w, fontsize=7, ha={"woman": "right", "girl": "left"}.get(w, "center"))
+ax.set(xticks=[], yticks=[], zticks=[], xlabel="PC 1", ylabel="PC 2", zlabel="PC 3")
+ax.plot([], [], color=ap.RED, label="gender")
+ax.plot([], [], color=ap.BLUE, label="royalty")
+ax.plot([], [], color=ap.GREEN, label="age")
+ax.legend(loc="upper left", fontsize=6.5, frameon=False)
 ax.view_init(elev=20, azim=-62)
 ax.set_box_aspect(None, zoom=0.95)
 ap.save(f, "d1_embeddings_analogy3d")
 
 
 def parallelism(pairs):
-    """Mean cosine between the arrows of one kind (1 = perfectly parallel)."""
-    v = np.array([Wc[WORDS.index(b)] - Wc[WORDS.index(a)] for a, b in pairs])
+    """Mean cosine between the arrows of one kind in the 3D picture (1 = perfectly parallel)."""
+    v = np.array([xyz[b] - xyz[a] for a, b in pairs])
     v /= np.linalg.norm(v, axis=1, keepdims=True)
     c = v @ v.T
     return float((c.sum() - len(v)) / (len(v) * (len(v) - 1)))
 
 
-for name, pairs in [("gender", GENDER_AX), ("royalty", ROYALTY), ("age", AGE)]:
-    print(f"{name}: arrows of the same kind point the same way, mean cosine {parallelism(pairs):.2f} (full 768 dimensions)")
+for name, pairs in [("gender", GENDER), ("royalty", ROYALTY), ("age", AGE)]:
+    print(f"{name}: arrows of the same kind, mean cosine {parallelism(pairs):.2f} (PCA 3D)")
+
+# %% [markdown]
+# ## What to say in class
+# - Nobody told the model about gender or royalty: the directions appear because words are used in similar ways.
+# - The picture is a *projection*: 768 numbers squeezed to 2 or 3, some structure is lost (the cube is bent).
+# - The same space holds sentences, and a user's question: the answer is built from what lies close to it.
+
+# %% [markdown]
+# # Part 2: movies and users (the Netflix-prize idea)
+# A streaming service knows only who rated what. From a table of ratings, a model can **encode movies and users into the same 2D plane**:
+# a movie sits near the users who like it, and similar movies sit close together. Nobody tells the model what the two axes mean.
+# The ratings here are synthetic (generated from hidden tastes plus noise); the method is matrix factorisation (SVD, a PCA of the table).
+
+# %%
+rng = np.random.default_rng(2026)
+# Hidden truth, used only to *generate* the ratings: (action, romance) strength of each movie, taste of each user.
+MOVIES = {
+    "Die Hard": (0.9, 0.1),
+    "Mad Max": (1.0, 0.0),
+    "The Matrix": (0.8, 0.2),
+    "Titanic": (0.2, 0.9),
+    "Notting Hill": (0.0, 1.0),
+    "Pride & Prejudice": (0.0, 0.9),
+    "Speed": (0.9, 0.2),
+    "Casablanca": (0.3, 0.8),
+}
+USERS = {
+    "Ana": (0.1, 0.9),
+    "Bruno": (0.9, 0.1),
+    "Carla": (0.2, 0.8),
+    "Diogo": (1.0, 0.1),
+    "Eva": (0.5, 0.5),
+    "Filipe": (0.8, 0.3),
+}
+M = np.array(list(MOVIES.values()))
+U = np.array(list(USERS.values()))
+R = 1 + 4 * (U @ M.T) / 1.0 + rng.normal(0, 0.25, (len(U), len(M)))
+R = np.clip(R, 1, 5)
+
+# %% [markdown]
+# ## What the service sees: a table of stars
+
+# %%
+print("%-8s" % "" + " ".join("%-6s" % n[:6] for n in MOVIES))
+for name, row in zip(USERS, R, strict=True):
+    print("%-8s" % name + " ".join("%-6.1f" % v for v in row))
+
+# %% [markdown]
+# ## Encode everything into 2 numbers
+# SVD keeps the two strongest patterns of the table. Each movie gets 2 coordinates, each user gets 2 coordinates, and
+# `rating ≈ user · movie`. These coordinates are the **latent representation**.
+
+# %%
+Ru = R - R.mean()
+u, s, vt = np.linalg.svd(Ru, full_matrices=False)
+users2 = u[:, :2] * np.sqrt(s[:2])
+movies2 = vt[:2].T * np.sqrt(s[:2])
+print("share of the variation kept by 2 numbers: %.1f%%" % (100 * (s[:2] ** 2).sum() / (s**2).sum()))
+recon = users2 @ movies2.T + R.mean()
+print("mean absolute error of the 2-number rebuild: %.2f stars (scale 1-5)" % np.abs(recon - R).mean())
+
+# %%
+f, ax = ap.fig("col", 2.3)
+ax.scatter(*movies2.T, s=22, color=ap.BLUE, label="movies", zorder=3)
+ax.scatter(*users2.T, s=22, color=ap.ORANGE, marker="s", label="users", zorder=3)
+for n, (x, y) in zip(MOVIES, movies2, strict=True):
+    ax.annotate(n, (x, y), fontsize=5.5, xytext=(2, 2), textcoords="offset points", color=ap.BLUE)
+for n, (x, y) in zip(USERS, users2, strict=True):
+    ax.annotate(n, (x, y), fontsize=5.5, xytext=(2, -6), textcoords="offset points", color=ap.ORANGE)
+ax.axhline(0, color="#CCCCCC", lw=0.5, zorder=0)
+ax.axvline(0, color="#CCCCCC", lw=0.5, zorder=0)
+ax.set(xticks=[], yticks=[], xlabel="latent axis 1", ylabel="latent axis 2")
+ax.legend(frameon=False, fontsize=6, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+ap.save(f, "d1_latent_movies")
+
+# %% [markdown]
+# ## Name the axes (we do, the model does not)
+# Axis 1 separates the action movies from the romances; users who love action sit on the same side as the action movies.
+# The model found the *direction*; the word "action" is ours.
+
+# %%
+order = np.argsort(movies2[:, 0])
+print("movies along latent axis 1:", [list(MOVIES)[i] for i in order])
+print("users along latent axis 1: ", [list(USERS)[i] for i in np.argsort(users2[:, 0])])
+
+# %% [markdown]
+# ## Use it: predict a rating nobody gave
+# Hide one rating (Eva, Titanic), rebuild the table from 2 numbers per row, compare.
+
+# %%
+iu, im = list(USERS).index("Eva"), list(MOVIES).index("Titanic")
+mask = np.ones_like(R, bool)
+mask[iu, im] = False
+fill = R.copy()
+fill[~mask] = R[mask].mean()
+for _ in range(200):  # fill the hole with the low-rank estimate, repeat
+    uu, ss, vv = np.linalg.svd(fill - fill.mean(), full_matrices=False)
+    low = (uu[:, :2] * ss[:2]) @ vv[:2] + fill.mean()
+    fill[~mask] = low[~mask]
+print("Eva on Titanic: hidden rating %.1f, predicted from the latent space %.1f" % (R[iu, im], fill[iu, im]))
+
+# %% [markdown]
+# ## Failure case: a brand-new user
+# A user who has rated nothing has no coordinates: the model cannot place them (the "cold start" problem). Latent spaces encode
+# what was in the data, nothing more.

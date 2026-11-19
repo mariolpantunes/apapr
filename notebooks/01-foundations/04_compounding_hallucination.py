@@ -1,5 +1,5 @@
 # %% [markdown]
-# # DEMO D5 — Compounding errors & hallucinations (trainer notebook)
+# # DEMO D4 — Compounding errors & hallucinations (trainer notebook)
 #
 # Two sides of autoregressive generation:
 #
