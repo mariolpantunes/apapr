@@ -330,8 +330,8 @@ toc-depth: 1
 \end{tikzpicture}
 \end{center}
 ```
-* The model reads **pieces**, not words: frequent pieces are stored once and recombined
-* A new word costs few new pieces (*jumping* = `jump` + `ing`). Real splits vary by model and language
+* The model reads **pieces**, not words: *running* = `run` + `n` + `ing`, *dropping* = `drop` + `p` + `ing`
+* Six pieces, but only **five stored tokens**: `ing` is stored once and reused. Real splits vary by model and language
 * Rule of thumb: **750 words are about 1000 tokens**
 
 ## Embedding space: meaning as position
@@ -1073,6 +1073,28 @@ toc-depth: 1
 
 * Framing and awareness, **not legal advice**
 
+# Close
+
+## What to remember
+
+* An LLM predicts **plausible** text: it is fluent, not truthful
+* Put the **document** in the prompt; check **numbers, names, dates**
+* Synthetic or anonymised data in public tools; institutional account first
+* Agents can **act** — and fail: boundaries, approval, verification
+* Next session (25 Nov, room 10.3.5, DEGEIT): from chat to **agent** — outlines, prompts, connections
+
+## Rules of thumb for safe AI
+
+* **Never** put real data into a public AI tool — we use **synthetic** data only
+* AI answers are **drafts**: you read, check and decide
+* Ask at any moment; share the prompts that worked
+* **Check** every number, name, date and quotation against the source before you use it
+* Give the model the **document** instead of asking from memory: it then quotes instead of guessing
+* Use the **institutional** account and the tool your organisation approved
+* **Say it** when a text is AI-assisted, and keep the original you pasted
+* You stay **responsible** for what you send: the tool is not
+* In doubt: synthetic data first, the data-protection contact second
+
 # Bloopers: when it went wrong
 
 ## Real-world blooper: Replit deleted a production database
@@ -1110,6 +1132,27 @@ toc-depth: 1
 * City chatbot told owners they could take workers' tips and refuse housing vouchers
 * Adding a "not legal advice" disclaimer did **not** stop harmful answers
 
+## Real-world blooper: DPD customer-service bot
+
+![The Register, 23 Jan 2024](../../assets/clips/ai_incidents/dpd_chatbot.png){width=85%}
+
+* Frustrated customer steered the bot into swearing and writing a poem calling DPD the worst courier
+* Unconstrained chat widgets inherit whatever framing the user injects
+
+## Real-world blooper: Chicago Sun-Times reading list
+
+![Poynter, May 2025](../../assets/clips/ai_incidents/chicago_suntimes_ai.png){width=85%}
+
+* Ten of fifteen summer books were **completely invented** — paired with real, famous authors
+* Unvetted AI text slipped past editorial review into national print
+
+## Real-world blooper: Google AI Overviews
+
+![Wikipedia: AI Overviews, May 2024](../../assets/clips/ai_incidents/ai_overviews_glue.png){width=85%}
+
+* Search summaries told users to put glue on pizza and eat rocks, pulling from Reddit jokes and satire
+* Retrieval without source quality checks amplifies internet noise
+
 ## Real-world blooper: Samsung ChatGPT leak
 
 ![MIT AI Incident Database, Mar 2023](../../assets/clips/ai_incidents/samsung_leak.png){width=85%}
@@ -1137,25 +1180,3 @@ toc-depth: 1
 | AI Overviews (2024) | satire treated as fact | vet retrieved sources |
 | CNET Finance (2023) | 41/77 articles had math errors | check every number & formula |
 | Samsung leak (2023) | confidential data in public AI | synthetic data / local NPU only |
-
-# Close
-
-## What to remember
-
-* An LLM predicts **plausible** text: it is fluent, not truthful
-* Put the **document** in the prompt; check **numbers, names, dates**
-* Synthetic or anonymised data in public tools; institutional account first
-* Agents can **act** — and fail: boundaries, approval, verification
-* Next session (25 Nov, room 10.3.5, DEGEIT): from chat to **agent** — outlines, prompts, connections
-
-## Rules of thumb for safe AI
-
-* **Never** put real data into a public AI tool — we use **synthetic** data only
-* AI answers are **drafts**: you read, check and decide
-* Ask at any moment; share the prompts that worked
-* **Check** every number, name, date and quotation against the source before you use it
-* Give the model the **document** instead of asking from memory: it then quotes instead of guessing
-* Use the **institutional** account and the tool your organisation approved
-* **Say it** when a text is AI-assisted, and keep the original you pasted
-* You stay **responsible** for what you send: the tool is not
-* In doubt: synthetic data first, the data-protection contact second
