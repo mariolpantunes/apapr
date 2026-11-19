@@ -228,17 +228,17 @@ toc-depth: 1
 
 ## Deep learning: layers learn their own features
 
-![A small network reads a handwritten 7: 32 neurons, then 16, then ten probabilities](plots/01/d_mnist_layers.pdf){width=90%}
+![A handwritten 7 through the two layers: bright = the detector found its stroke](plots/01/d_mnist_layers.pdf){width=78%}
 
-* 784 pixels in, **25 818 weights** learned from 60 000 labelled digits
+* 784 pixels in, only **2 346 weights** learned from 60 000 labelled digits
 * Nobody wrote "look for loops": each layer learns **what helps the next**
 
 ## What layer 1 learned
 
-![Eight of the 32 neurons of layer 1: red = a bright pixel here raises the neuron, blue = it lowers it](plots/01/d_mnist_filters.pdf){width=72%}
+![Layer 1: four 3x3 detectors (top) and where each lights up on a 7 (bottom)](plots/01/d_mnist_filters.pdf){width=72%}
 
-* Each neuron looks at **all 784 pixels**; its weights are a picture of what it looks for
-* They look like **stroke fragments**, and they appeared **by themselves**
+* Each detector slides over the whole image and lights up where its **small pattern** appears
+* They are **stroke detectors**, and they appeared **by themselves**
 
 ## From strokes to parts to the whole
 
@@ -265,7 +265,7 @@ toc-depth: 1
 ## DEMO D1: draw a digit, see the layers
 
 * `01_mnist_layers.ipynb`: draw a digit with the mouse
-* Watch the two layers and the ten probabilities (96.7 % accuracy on unseen digits, trained once in 30 s)
+* Watch each layer light up as an image, and the ten probabilities (98.0 % accuracy on unseen digits, trained once in 30 s)
 
 ## Generative AI: the layer that creates
 

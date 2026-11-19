@@ -32,16 +32,18 @@ CLASSES = [str(i) for i in range(10)]
 
 # %% [markdown]
 # ## The network
-# A small fully connected network (an MLP): 784 pixels -> 32 neurons -> 16 neurons -> 10 probabilities.
-# Total: 25 818 weights — a billion-parameter language model is about forty thousand times larger, same principle.
+# A tiny convolutional network (CNN): layer 1 slides 4 small stroke detectors (3x3 pixels) over the image, layer 2 slides 8 detectors
+# over the result, and a last step turns the 8 maps into 10 probabilities. Total: 2 346 weights — a billion-parameter language model
+# is about half a million times larger, same principle.
 
 # %%
 def build():
     inp = keras.Input((28, 28, 1))
-    x = layers.Flatten()(inp)
-    x = layers.Dense(32, activation="relu", name="layer1")(x)
-    x = layers.Dense(16, activation="relu", name="layer2")(x)
-    out = layers.Dense(10, activation="softmax", name="probs")(x)
+    x = layers.Conv2D(4, 3, activation="relu", name="layer1")(inp)  # 4 stroke detectors -> four 26x26 maps
+    x = layers.MaxPooling2D()(x)
+    x = layers.Conv2D(8, 3, activation="relu", name="layer2")(x)  # 8 detectors of combinations -> eight 11x11 maps
+    x = layers.MaxPooling2D()(x)
+    out = layers.Dense(10, activation="softmax", name="probs")(layers.Flatten()(x))
     return keras.Model(inp, out)
 
 
@@ -55,7 +57,7 @@ def fit(m):
 
 
 model = build()
-load_or_fit(model, "mnist_mlp", fit)
+load_or_fit(model, "mnist_cnn", fit)
 model.compile("adam", "sparse_categorical_crossentropy", metrics=["accuracy"])
 print("test accuracy: %.4f" % model.evaluate(xte, yte, verbose=0)[1])
 # ten sample digits, one per class (the first of each class in the test set)
@@ -64,24 +66,9 @@ samples = {"x": xte[idx], "y": yte[idx]}
 model.summary()
 
 # %% [markdown]
-# ## What layer 1 learned
-# Each of the 32 neurons of layer 1 looks at all 784 pixels. Its 784 weights, drawn as a 28x28 picture, show what it looks for:
-# red = "a bright pixel here raises me", blue = "a bright pixel here lowers me". Nobody drew them.
-
-# %%
-w = model.get_layer("layer1").get_weights()[0].reshape(28, 28, 32)
-order = np.argsort(w.reshape(-1, 32).std(0))[::-1][:8]  # the eight most contrasted neurons
-f, axes = ap.fig("full", 2.2, ncols=4, nrows=2, squeeze=False)
-for ax, i in zip(axes.ravel(), order):
-    m = np.abs(w[:, :, i]).max()
-    ax.imshow(w[:, :, i], cmap="RdBu_r", vmin=-m, vmax=m)
-    ax.set_title(f"neuron {i + 1}", fontsize=6)
-    ax.axis("off")
-ap.save(f, "d_mnist_filters")
-
-# %% [markdown]
-# ## Activations of every layer for one digit
-# `probe(img)` returns the activity of the 32 + 16 neurons and the ten output probabilities for a 28x28 image.
+# ## Each layer as pictures
+# Layer 1 returns four 26x26 maps, layer 2 eight 11x11 maps: a map is bright where its detector found its stroke.
+# Every map is rescaled to its own maximum (the ReLU makes values >= 0) so the contrast is always full.
 
 # %%
 probe_model = keras.Model(model.input, [model.get_layer(n).output for n in ("layer1", "layer2", "probs")])
@@ -92,34 +79,75 @@ def probe(img):
     return np.asarray(a1[0]), np.asarray(a2[0]), np.asarray(p[0])
 
 
+def draw_maps(f, spec, maps, title, ncols):
+    n = maps.shape[-1]
+    sub = spec.subgridspec(-(-n // ncols), ncols, wspace=0.06, hspace=0.06)
+    for k in range(n):
+        ax = f.add_subplot(sub[k // ncols, k % ncols])
+        m = maps[..., k]
+        ax.imshow(m / (m.max() + 1e-9), cmap="magma", vmin=0, vmax=1, interpolation="nearest")
+        ax.axis("off")
+        if k == 0:
+            ax.text(0, 1.1, title, fontsize=6, transform=ax.transAxes, ha="left", va="bottom")
+
+
 def show(img, name=None):
     a1, a2, p = probe(img)
     f = plt.figure(figsize=(ap.FULL, 1.5))
-    gs = f.add_gridspec(1, 4, width_ratios=[1, 3, 2, 2.4], wspace=0.55)
+    gs = f.add_gridspec(1, 4, width_ratios=[1, 2.2, 2.6, 2.2], wspace=0.25)
     ax = f.add_subplot(gs[0, 0])
     ax.imshow(img, cmap="gray")
     ax.set_title("input", fontsize=6)
     ax.axis("off")
-    for col, (vals, title) in enumerate([(a1, "layer 1: 32 neurons"), (a2, "layer 2: 16 neurons")], start=1):
-        b = f.add_subplot(gs[0, col])
-        b.bar(range(len(vals)), vals, color="#0072B2" if col == 1 else "#E69F00", width=0.8)
-        b.set_title(title, fontsize=6)
-        b.set_xticks([])
-        b.tick_params(labelsize=6)
+    draw_maps(f, gs[0, 1], a1, "layer 1: 4 stroke maps", 2)
+    draw_maps(f, gs[0, 2], a2, "layer 2: 8 part maps", 4)
     bx = f.add_subplot(gs[0, 3])
     bx.bar(CLASSES, p, color=["#009E73" if i == p.argmax() else "#8C8C8C" for i in range(10)])
     bx.set_ylim(0, 1)
-    bx.set_title("output: ten probabilities", fontsize=6)
+    bx.set_title("output: probabilities", fontsize=6)
     bx.tick_params(labelsize=6)
     if name:
         ap.save(f, name)
+    else:
+        ap.fill_width(f)  # the live figure scales with the width of the notebook
     return p
 
 
+# %%
 conf = [probe(x[..., 0])[2].max() for x in samples["x"]]
 k = int(np.argmax(conf))  # the clearest sample goes on the slide
 p = show(samples["x"][k][..., 0], "d_mnist_layers")
 print("sample digit", int(samples["y"][k]), "-> predicted", p.argmax(), "with probability %.3f" % p.max())
+
+# %% [markdown]
+# ## What layer 1 learned
+# Each of the 4 detectors of layer 1 is a 3x3 grid of numbers (its weights) that slides over the image.
+# Top row: the grid. **Red = a bright pixel here raises the detector, blue = it lowers it.** Nobody drew them.
+# Bottom row: where each detector lights up on a handwritten 7 (bright = it found its pattern).
+
+# %%
+w = model.get_layer("layer1").get_weights()[0][:, :, 0, :]  # 3 x 3 x 4
+seven = samples["x"][7][..., 0]
+maps = probe(seven)[0]
+vmax = np.abs(w).max()
+f, axes = ap.fig("full", 2.1, ncols=5, nrows=2, squeeze=False, gridspec_kw={"width_ratios": [1, 1, 1, 1, 1], "hspace": 0.35})
+for i in range(4):
+    ax = axes[0, i]
+    ax.imshow(w[:, :, i], cmap="RdBu_r", vmin=-vmax, vmax=vmax, interpolation="nearest")
+    for (r, c), v in np.ndenumerate(w[:, :, i]):
+        ax.text(c, r, f"{v:+.1f}", ha="center", va="center", fontsize=5, color="white" if abs(v) > 0.55 * vmax else "black")
+    ax.set_title(f"detector {i + 1}", fontsize=6.5, fontweight="bold")
+    ax.axis("off")
+    bx = axes[1, i]
+    bx.imshow(maps[..., i] / (maps[..., i].max() + 1e-9), cmap="magma", vmin=0, vmax=1, interpolation="nearest")
+    bx.axis("off")
+axes[0, 4].axis("off")
+axes[0, 4].text(0, 0.5, "the grid it slides\nover the image\n\nred: bright pixel\nraises it\nblue: lowers it", fontsize=6, va="center")
+axes[1, 4].imshow(seven, cmap="gray")
+axes[1, 4].set_title("input: a 7", fontsize=6.5)
+axes[1, 4].axis("off")
+axes[1, 0].text(-0.08, 0.5, "where it lights up", fontsize=6, rotation=90, va="center", ha="right", transform=axes[1, 0].transAxes)
+ap.save(f, "d_mnist_filters")
 
 # %% [markdown]
 # ## Ten digits, ten predictions (a number that goes on the slide)
@@ -155,9 +183,10 @@ try:
     import ipywidgets as widgets
     from ipycanvas import Canvas
 
-    canvas = Canvas(width=224, height=224, sync_image_data=True)
+    CANVAS = 224  # fixed size in pixels: the drawing area never scales with the notebook width
+    canvas = Canvas(width=CANVAS, height=CANVAS, sync_image_data=True, layout=widgets.Layout(width=f"{CANVAS}px", height=f"{CANVAS}px"))
     canvas.fill_style, canvas.stroke_style, canvas.line_width, canvas.line_cap = "black", "white", 14, "round"
-    canvas.fill_rect(0, 0, 224, 224)
+    canvas.fill_rect(0, 0, CANVAS, CANVAS)
     state = {"down": False, "last": None}
 
     def down(x, y):
@@ -183,7 +212,7 @@ try:
             plt.show()
 
     def clear(_):
-        canvas.fill_rect(0, 0, 224, 224)
+        canvas.fill_rect(0, 0, CANVAS, CANVAS)
 
     b1, b2 = widgets.Button(description="Predict"), widgets.Button(description="Clear")
     b1.on_click(predict), b2.on_click(clear)

@@ -140,17 +140,26 @@ def _fill_output(fig) -> None:
     display(width)
 
 
-def save(fig, name: str) -> None:
+def fill_width(fig) -> None:
+    """Make a live figure that is not saved (an interactive demo cell) as wide as the cell output, like `save` does. No-op outside a notebook."""
+    if get_ipython() is not None:
+        _fill_output(fig)
+
+
+def save(fig, name: str, fill: bool = True) -> None:
     """Write assets/figures/plots/<MODULE>/<name>.pdf (transparent, the size of the slide), silently.
 
-    In a notebook the figure stays open as an interactive plot that fills the width of the output; the PDF is never shown."""
+    In a notebook the figure stays open as an interactive plot that fills the width of the output (`fill=False`: it keeps its
+    slide size in inches, for a small figure next to a widget); the PDF is never shown."""
     out = ROOT / "assets" / "figures" / "plots" / MODULE
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / f"{name}.pdf", transparent=True, bbox_inches="tight", pad_inches=0.03)
     if get_ipython() is None:
         plt.close(fig)
-    else:
+    elif fill:
         _fill_output(fig)
+    else:
+        fig.canvas.header_visible, fig.canvas.toolbar_visible = False, False
 
 
 def score_board(values: dict, rows, columns, colours: dict, higher: bool = True, left: float = 0.125):
