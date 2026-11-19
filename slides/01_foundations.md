@@ -13,8 +13,8 @@ toc-depth: 1
 * **5 sessions, 18 hours** (23 Nov – 16 Dec), hands-on, **no coding required**
 * Today: **theory only** — how AI works, where it fails, how to use it safely
 * You leave with a **prompt library** tested on your own kind of task
-<!-- defines: claude -->
-* Our tool from Session 2: **Claude** (your Claude Pro account), an AI assistant that can also act as an agent on documents
+<!-- defines: goose -->
+* Focus tool from Session 2: **goose**, a graphical AI agent for document work
 
 ## Your instructor
 
@@ -725,8 +725,8 @@ toc-depth: 1
 | Layer | What it is | Examples |
 |:-----------------------|:----------------------------|:------------------------------------------|
 | **Models** | the trained network | open: Gemma, Qwen, Llama, DeepSeek; closed: GPT, Claude, Gemini |
-| **Chat assistants** | chat and history on a model | **Claude**, ChatGPT, Microsoft Copilot, Google Gemini, Mistral Le Chat |
-| **Agents** | model + tools + a loop | **Claude** (Cowork, Claude Code), Codex CLI, Gemini CLI, OpenCode |
+| **Chat assistants** | chat and history on a model | ChatGPT, Microsoft Copilot, Google Gemini, Claude, Mistral Le Chat |
+| **Agents** | model + tools + a loop | **goose**, Claude Code, Codex CLI, Gemini CLI, OpenCode |
 
 * Same rules for all: institutional account first, synthetic data, always verify
 
@@ -759,7 +759,7 @@ toc-depth: 1
 \end{center}
 ```
 * An agent can **read files, run commands, call tools** and repeat until the task is done — **you approve** each action
-* Plans and reports need files: this course uses **Claude** as an agent
+* Plans and reports need files: this course uses an **agent** (goose)
 * Consequence: an agent can **act** on your machine — and make mistakes
 
 ## Inside an agent loop: Thought, Action, Observation
