@@ -4,6 +4,8 @@ subtitle: "Applied AI for Activity Plans and Reports — Session 01"
 toc: true
 toc-title: "Contents"
 toc-depth: 1
+header-includes:
+  - \AtBeginDocument{\renewcommand{\tablestretch}{1.6}}
 ---
 
 # Welcome

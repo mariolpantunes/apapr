@@ -31,7 +31,7 @@ all: $(TARGETS)
 pdf: $(TARGETS)
 
 # A deck is rebuilt when its plots (demo PDFs, assets/figures/plots/NN/) or the shared header change
-PLOT_PDFS = $(wildcard ../assets/figures/plots/$(firstword $(subst _, ,$*))/*.pdf)
+PLOT_PDFS = $(wildcard ../assets/figures/plots/$(firstword $(subst _, ,$*))/*.pdf ../assets/figures/plots/$(firstword $(subst _, ,$*))/pt/*.pdf)
 DECK_DEPS = $(wildcard header.tex config.yml defaults.yml)
 .SECONDEXPANSION:
 
@@ -44,6 +44,7 @@ DECK_DEPS = $(wildcard header.tex config.yml defaults.yml)
 		--pdf-engine-opt=-pdflatex=$(ENGINE) \
 		-o $(BUILD_PATH)/$*/$@ $<
 	@cp $(BUILD_PATH)/$*/$@ $@
+	@if grep -q UNI-OVERFLOW $(BUILD_PATH)/$*/input.log 2>/dev/null; then echo "warning: $*: a TikZ uni box is too small for its text (see $(BUILD_PATH)/$*/input.log)"; fi
 
 # N:1 Compilation Rule (Booklets)
 $(CUR_DIR).pdf: $(ALL_MD)

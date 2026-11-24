@@ -10,7 +10,8 @@
 \usetikzlibrary{positioning,shapes,arrows,calc,fit}
 \usepackage{fancyvrb}
 \captionsetup[figure]{labelformat=empty}
-\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{1.6}}
+\newcommand{\tablestretch}{1.25}
+\AtBeginEnvironment{longtable}{\small\renewcommand{\arraystretch}{\tablestretch}}
 \AtBeginEnvironment{verbatim}{\scriptsize}
 \AtBeginEnvironment{Highlighting}{\scriptsize}
 \usepackage{pgfplots}
