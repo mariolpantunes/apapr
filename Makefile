@@ -66,7 +66,7 @@ flm-check:
 	done; echo "FLM still does not answer: docker logs flm"; exit 1
 
 flm-down:
-	@cd $(FLM_DIR) && docker compose stop flm
+	@cd $(FLM_DIR) && docker compose down flm
 
 flm-status:
 	@curl -sf $(FLM_URL)/models | python3 -c 'import sys,json; print("\n".join(m["id"] for m in json.load(sys.stdin)["data"]))' \

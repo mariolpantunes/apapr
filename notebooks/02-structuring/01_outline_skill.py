@@ -86,7 +86,7 @@ Steps:
 Rules: synthetic data only; impersonal institutional register; flag anything unsure.
 """
 print(recipe)
-Path("../../demos/s02_outline_skill.md").write_text(
+Path("../../handouts/demos/s02_outline_skill.md").write_text(
     "# Demo S02 — Outline-guided drafting as a goose skill (recipe of DEMO D2)\n\n"
     "1. Hint first: institutional register, synthetic data, English drafts.\n"
     "2. DEMO D1 steps: skeleton, one section per turn, critique.\n"
