@@ -26,11 +26,11 @@ Dates (per group calendar): 23/11, 25/11, 02/12, 09/12 (09h30–13h00) and 16/12
 |:-:|:--|:--|:--|
 | 01 | Foundations of AI for technical writing | How an LLM works: tokens, transformer, auto-regressive generation, latent space; hallucination (it grows with multi-document work); confidentiality and GDPR/EU AI Act — Art. 50 transparency duties apply from 2 Aug 2026 | Page 1 of the prompt library |
 | 02 | Agent setup with goose: prompts, hints, skills, connections | Chat vs agent; prompts and chain of thought; Markdown as working format; **goose GUI**: install, permission mode, hints, skills, extensions (Outlook, browser and Office shown); masking before sharing; three use cases (`slides/02_agents_prompts.md`) | Working goose setup with hints and a first skill |
-| 03 | Data analysis for reports | From raw tables to narrative: asking questions of data, extraction, synthesis; Markdown and Pandoc as the production pipeline (goose + crepe MCP) | Data-to-narrative section with the prompts used |
-| 04 | Multi-source summarization and synthesis | Consolidating contributions; consistency conflicts; hallucination risk in multi-document work; grounded answers (RAG/CAG) | Synthesis of 3+ synthetic contributions |
-| 05 | Review loop, verification and the final project (16 Dec, 4 h) | Tone and register for institutional documents; AI-assisted revision; verification checklist: consistency, facts, sources; planted-error exercise; end-to-end final practical project: draft of a plan or report with AI support, presentation and peer discussion | Reviewed and verified report draft; final draft (assessed, 0–20) |
+| 03 | Hints, skills, connections and recipes in goose: do it yourself | Hints (persona examples), skills (write and improve with `write-a-skill`), Browser MCP (read, extract, fill a form), recipes (a scheduled weather and news briefing); file locations on Linux, Windows and macOS; two examples per tool, then the trainee repeats (`slides/03_hints_skills_mcp_recipes.md`, `handouts/guide_class03_en.md`) | A persona hint (switched off), one improved skill, one browser result, one scheduled recipe |
+| 04 | Multi-source summarization and synthesis | Consolidating contributions; consistency conflicts; hallucination risk in multi-document work; grounded answers (RAG/CAG) | Contradiction list and a checked synthesis of 3 synthetic contributions (`slides/04_synthesis.md`, `handouts/guide_class04_en.md`) |
+| 05 | RAG and efficient document preparation (16 Dec, 4 h) | Retrieval over many documents (RAG); preparing documents for the agent: Markdown, templates, folders, conversion; AI-assisted revision and the verification checklist | A prepared document set and a verified report draft |
 
-Evaluation: quality of the final plan/report draft (rubric in `rubrics/project_rubric.md`).
+There is no final project.
 
 ## 3. Repository layout
 
@@ -38,7 +38,8 @@ Evaluation: quality of the final plan/report draft (rubric in `rubrics/project_r
 apapr
 ├── Makefile / Makefile.inc   pandoc-beamer build (faa layout)
 ├── slides/                   one deck per session, make slides/NN_name.pdf
-├── demos/                    GUI-only trainer demos (goose desktop app)
+├── handouts/demos/           GUI-only trainer demo runbooks (goose desktop app)
+├── src/demos/tools/          helper scripts: winpc.sh (RDP / SSH to a Windows PC)
 ├── notebooks/                per-session demo notebooks (percent sources + built .ipynb)
 ├── synthetic_data/           synthetic UA-like documents and tables
 ├── rubrics/                  rubrics and checklists
@@ -56,7 +57,7 @@ make                                # everything (see build.log)
 
 The slide plots and numbers come from the notebooks in `notebooks/01-foundations/`,
 `notebooks/02-structuring/`, `notebooks/03-data-analysis/`, `notebooks/04-synthesis/`
-and `notebooks/05-review/` (one folder per session; the final project is part of session 05)
+and `notebooks/05-review/` (one folder per session)
 (embeddings, memory experiments on the local models). They need the FLM stack up:
 
 ```bash

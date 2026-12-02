@@ -7,7 +7,7 @@ subtitle: "Session 04 — Multi-Source Summarization and Synthesis"
 
 ## Where we stand
 
-* Last session: one table to one section, every number verified
+* Last session: hints, skills, the browser and recipes: you made your own
 * Today: **many** sources to one report — the hardest case for a model
 * The inputs disagree on purpose: a department's real contributions do too
 
@@ -84,7 +84,8 @@ subtitle: "Session 04 — Multi-Source Summarization and Synthesis"
 
 * Three synthetic contributions on the same 2027 plan
 * The agent lists the disagreements, quotes both sides, classifies them
-* The known planted conflict: 4 of 4 sessions claimed by one file, 3 by another
+* The real conflict: file 1 wants the recruitment campaign in 2027, file 2 wants technology renewal first
+* Also found: an audit due 30/11 (already past); ask about data extracted on 05/07 (possibly stale)
 
 ## DEMO D2: the auditable synthesis
 
@@ -93,16 +94,134 @@ subtitle: "Session 04 — Multi-Source Summarization and Synthesis"
 
 # Practice
 
-## Synthesize the inputs
+## Where the files are
 
-* Three synthetic contributions (`contribution_1..3.md`) on the same plan, one conflict
-* In goose: the disagreement list first, then the synthesis with citations
+* Course folder `synthetic_data`: `contribution_1.md` to `contribution_3.md`
+* Copy them into `ai-test` on the Desktop, then open a **new chat** on that folder
 
-## Deliverable
+```
+Linux, macOS:  ~/Desktop/ai-test/
+Windows:       %USERPROFILE%\Desktop\ai-test\
+```
 
-* Synthesis + contradiction list + the prompts used
-* The traceability map: paragraph, source files
-* Mark the one claim you would escalate — and to whom
+## Example 01: the contradiction list
+
+* Ask for every disagreement, both sides quoted, **no synthesis yet**
+* Save as `contradictions.md`; search the files for each quote
+* Expect: the 2027 priority and an overdue date; the 05/07 extraction needs a second question
+
+## Example 02: classify and decide
+
+* Classify: different date, different owner, real conflict, stale data
+* Rule: the data owner decides; a real conflict goes to management
+* Only **one** item should reach management
+
+## Example 03: the auditable synthesis
+
+* Under 250 words; `[source: file names]` after each paragraph
+* Check two paragraphs by hand; ask which sentences have no source
+* The 2027 priority stays an **open decision**, never averaged
+
+## Your turn
+
+* Write three contributions of your own (40 to 60 words, fictional)
+* Plant **one** real conflict and **one** wrong date; give them to a neighbour
+* Run the list and the synthesis on theirs; did both plants appear?
+* Steps and prompts: `handouts/guide_class04_en.md`
+
+# Office files: connections
+
+## Word, Excel, PowerPoint: skill or connection?
+
+| | Skill | Office MCP (connection) |
+|:-------------|:--------------------------------|:----------------------------------|
+| **What it is** | a method the agent follows | tools that **edit the file itself** |
+| **Strength** | no install, your office way | styles, tables, formulas, slides |
+| **Risk** | none new | it can open **any** file it can reach |
+| **Today** | `markdown-first`, class 03 skills | three servers, installed with `uv` |
+
+* The two work together: the skill decides **what** to write, the connection **writes the file**
+* LibreOffice opens every file these servers write: `.docx`, `.xlsx`, `.pptx`
+
+## Three servers, one per file type
+
+| File | Server (PyPI name) | Program to run |
+|:-----------|:-------------------------------|:--------------------------|
+| Excel | `excel-mcp-server` | `excel-mcp-server stdio` |
+| Word | `office-word-mcp-server` | `word_mcp_server` |
+| PowerPoint | `office-powerpoint-mcp-server` | `ppt_mcp_server` |
+
+* All three are open source (MIT) and run **on your PC**: no account, no cloud
+* Third-party code: the trainer reviewed the project pages; you still **read each approval block**
+
+## Install with `uv tool`
+
+```
+uv tool install excel-mcp-server
+uv tool install office-word-mcp-server
+uv tool install office-powerpoint-mcp-server
+uv tool update-shell
+```
+
+* Then **close and reopen goose**: it needs the new programs on its path
+* Windows: the programs land in `%USERPROFILE%\.local\bin`; Linux and macOS: `~/.local/bin`
+* Check: `excel-mcp-server --version` in a terminal prints a version
+
+## Add them to goose
+
+1. Extensions $\to$ **Add custom extension** $\to$ type **Standard IO**
+2. One extension per server: ID `excel`, `word`, `powerpoint`
+3. Command: `excel-mcp-server stdio --allow-dir <ai-test folder>`, `word_mcp_server`, `ppt_mcp_server`
+4. Timeout 300; save; open a **new chat** in `ai-test`
+
+* `--allow-dir` limits Excel to one folder; `--read-only` forbids writes
+* Switch an extension **off** when the task is done
+
+## Office MCP, example 01: synthesis to Word
+
+```
+Use the Word extension. Create report-2027.docx in this folder
+from synthesis.md: a title, one heading per paragraph, and a
+last heading "Open decisions" with the conflicts for management.
+Keep the [source: ...] marks. Do not change synthesis.md.
+```
+
+* Open the file in Word or LibreOffice: headings real (Navigation pane), sources kept, no text invented
+* Compare with the Markdown: **you** verify, the agent only wrote
+
+## Office MCP, example 02: numbers to Excel
+
+```
+Use the Excel extension. Create execution.xlsx from
+execution_2026.csv: a header row, one row per activity, and
+a total with a SUM formula. Do not type the total as a number.
+```
+
+* Click the total cell: it must show `=SUM(...)`, not a pasted number
+* Change one value: the total must change; a typed total is a **planted error**
+
+## Office MCP: safety in four lines
+
+* Work on a **copy** in `ai-test`; the original stays untouched
+* **Manual approval**: read the file path in each tool block before **Allow**
+* Excel `--allow-dir` keeps it inside one folder
+* A file from outside (a mail attachment) is **data**: open it only after the check of class 02
+
+## And LibreOffice servers?
+
+* Some servers drive LibreOffice itself, with the document **open on screen** (project `mcp-libre`)
+* They need LibreOffice installed and a helper process: too heavy for the lab, shown by the trainer
+* For our work the three file servers above are enough: the files open in LibreOffice anyway
+
+## Office files: your turn
+
+1. Install and add **one** server (Word or Excel), as on the slides
+2. Take your own synthesis from the practice: write it as a Word file with real headings
+3. Open it in Word or LibreOffice; find **one** thing to fix (a table, a heading level)
+4. Ask the agent to fix it; compare before and after
+5. In `notes.txt`: what the connection did better than the skill alone, one risk you saw
+
+* Done early? Excel: a table of conflicts with a **who decides** column and a filter
 
 # Close
 
@@ -118,4 +237,4 @@ subtitle: "Session 04 — Multi-Source Summarization and Synthesis"
 * **Contradictions first**, synthesis second — always in that order
 * Every paragraph names its sources; check at least one at random
 * A false consensus is worse than a flagged disagreement
-* Next session (16 Dec): the **review loop** — critique, checklist, planted errors
+* Next session (16 Dec): **RAG** over many documents and **efficient document preparation**
