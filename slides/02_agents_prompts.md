@@ -17,7 +17,7 @@ header-includes:
 | **2** | **Agent setup with goose: prompts, chain of thought, Markdown, connections, safe data** | **25 Nov, today** |
 | 3 | Data analysis for reports: from tables to narrative | 2 Dec |
 | 4 | Multi-source synthesis: consolidating contributions | 9 Dec |
-| 5 | Review, verification and the final project | 16 Dec |
+| 5 | RAG and efficient document preparation | 16 Dec |
 
 ## Today in three and a half hours
 
@@ -455,32 +455,9 @@ header-includes:
 | Mail, calendar | Outlook extension (Microsoft Graph or local Outlook) |
 | Files, folders | the **working folder** of the chat (Developer extension) |
 | Excel, Word, PowerPoint | an Office-files extension, or the `office` skills |
-| Power BI | two official Microsoft MCP servers |
-| Metabase | MCP server built into Metabase |
 | Web pages | Browser MCP, Computer Controller, or the `web-search` skill |
 
 * Each line is a **door** (Part 2); how to add them, and three of them shown live: Part 6
-
-## MCP for Power BI
-
-| | Local server | Remote server |
-|:--------------|:-----------------------------------------------|:--------------------------------|
-| Runs | on your PC (stdio) | hosted by Microsoft |
-| Does | edits the **model**: tables, measures | queries models with DAX |
-| Works with | Desktop, Fabric, project files | models in the service |
-| Needs | write permission | a published model |
-
-* Both are official and in preview; the remote one needs an **Entra app registration** by an administrator
-* The local one installs from a VS Code extension and edits the **model only**, no visuals
-* In class: skill `powerbi-starter` (Part 7)
-
-## MCP for Metabase
-
-* Metabase has an **MCP server built in**; it needs an active AI connection in Metabase
-* Any MCP client can then ask questions of the data Metabase already knows
-* Metabase reads CSV uploads and common databases, so the clean `orders` table is enough
-* Trainer demo only: Docker Compose in `src/metabase/`; the students use Power BI or Excel
-* Same rule: the connection is a **door**; read-only first
 
 # Toolkit 3 — Skills: the capability packs
 
@@ -937,7 +914,7 @@ header-includes:
 |:-----------------------------|:-----------------------------------------------------------------|
 | **Windows 11** PC | goose Desktop runs on Windows 10 or higher |
 | **goose** (free, open source) | the agent: window, tools, hints, skills, recipes |
-| A **model provider** | the model that thinks; the trainer gives its address and key |
+| A **model provider** | the model that thinks: today **IAedu** (via the bridge); Skynet if it fails |
 | One test folder | fictional files only (step 6) |
 
 * goose is the **agent**; the model comes from a provider you choose, and can be changed
@@ -960,13 +937,132 @@ header-includes:
 * When it ends, open **goose** from the Start menu
 * Company PC with blocked installs? Ask IT to run `winget install --id AgenticAIFoundation.gooseDesktop -e`
 
-## Step 2 — first start and provider
+## Step 2 — which model? Options compared
 
-* On the welcome screen choose **Other providers** and pick the one the trainer names
-* Paste the **key** the trainer gives you: it is stored in the Windows credential store, not in a file you can see
-* Then choose the **model** from the list the provider offers
-* Change it later: sidebar $\to$ **Settings** $\to$ **Models**
-* goose works best with models that call tools reliably: small models fail on long multi-step tasks
+| Provider | Limit | In goose | Catch |
+|:-----------------|:---------------------------|:------------|:---------------------------------|
+| **IAedu** (GPT) | university daily limit | custom, bridge | needs the **bridge** running |
+| **Skynet** (university) | shared course key | custom | one key for the group |
+| **OpenRouter** `:free` | 20 requests/min, **50/day** | built in | prompts may be logged by the host |
+| Google AI Studio | a few requests/min | built in | sTIC: **limit in 3--4 requests** |
+| Groq | 30 req/min, 1000/day | built in | small daily token budget |
+
+* **IAedu first; if it fails, Skynet; last, OpenRouter free**
+
+## Step 2 — IAedu, the first model
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.9cm}
+  \node[uni=cblue] (a) {1 IAedu:\\ agent, Agent Menu,\\ \textbf{API Info}};
+  \node[uni=corange, right=4mm of a] (b) {2 Run\\ \texttt{setup-tools.ps1}\\ (installs bridge)};
+  \node[uni=cgreen, right=4mm of b] (c) {3 \texttt{iaedu-bridge}\\ \texttt{configure},\\ \texttt{goose-provider}};
+  \node[uni=cred, right=4mm of c] (d) {4 \texttt{serve}, then\\ goose: provider\\ \textbf{iaedu}};
+  \draw[arc] (a) -- (b); \draw[arc] (b) -- (c); \draw[arc] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+```
+* goose cannot call IAedu directly: the open-source **bridge** sits between
+* `iaedu-bridge configure` asks for endpoint, channel and key (**API Info**); the key is hidden
+* `iaedu-bridge goose-provider --install` adds the provider; `iaedu-bridge serve` must **stay running** in a terminal window
+* In goose choose provider **iaedu**, model `iaedu-5.5`, then the ready test (Step 4)
+
+## Step 2 — IAedu: limits and checks
+
+| Message | Meaning | What to do |
+|:--------------------------|:--------------------------------|:-------------------------------------|
+| **429** "Rate limit reached" | IAedu daily limit of **your** key | stop for today; switch to Skynet |
+| connection refused | the bridge window was closed | run `iaedu-bridge serve` again |
+| plain text instead of a tool call | tools are **emulated**, prompt-based | resend; keep tasks small |
+
+* Worked with goose **until the daily limit**; sTIC could not reach the API from the lab: **test first**
+
+## Step 2 — Skynet, if IAedu fails
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{3}{6mm}\setlength{\unih}{2.0cm}
+  \node[uni=cblue] (a) {1 goose:\\ Settings, Models,\\ \textbf{Add custom provider}};
+  \node[uni=corange, right=6mm of a] (b) {2 Address and\\ the key from\\ the trainer};
+  \node[uni=cgreen, right=6mm of b] (c) {3 Model\\ \texttt{qwen3.8-27b},\\ ready test};
+  \draw[arc] (a) -- (b); \draw[arc] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+```
+* Skynet is a model server of the university network (Open WebUI) with open models; no bridge needed
+* Form: type **OpenAI compatible**, address `https://skynet.av.it.pt/api`, **streaming on**, tools on
+* Models: `qwen3.8-27b` (first), `glm-5.3-flash`, `gemma-4-26b-a4b`
+* One **course key**, handed out by the trainer for these sessions: type it only in goose, never in a chat or a file; it is replaced after the course
+
+## Step 2 — OpenRouter, the last resort
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{4}{4mm}\setlength{\unih}{1.9cm}
+  \node[uni=cblue] (a) {1 Account at\\ \texttt{openrouter.ai}\\ (free, no card)};
+  \node[uni=corange, right=4mm of a] (b) {2 Settings,\\ Keys,\\ \textbf{Create}};
+  \node[uni=cgreen, right=4mm of b] (c) {3 goose:\\ provider\\ \textbf{OpenRouter}};
+  \node[uni=cred, right=4mm of c] (d) {4 Paste key,\\ pick the\\ model};
+  \draw[arc] (a) -- (b); \draw[arc] (b) -- (c); \draw[arc] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+```
+* On the goose welcome screen choose **OpenRouter** (or Settings $\to$ Models $\to$ Providers); paste the key
+* Model, typed exactly: `nvidia/nemotron-3-ultra-550b-a55b:free` (1 million tokens of context, calls tools)
+* The key is stored in the Windows credential store; never paste it into a chat or a file
+
+## Step 2 — the limits of free, and what to do
+
+| Message | Meaning | What to do |
+|:--------------------------|:--------------------------------|:-------------------------------------|
+| **429** / "rate limit" | more than 20 requests in a minute | wait one minute; ask for less per step |
+| "daily limit" | the 50 requests of today are used | switch model (below) or stop for today |
+| empty or slow answer | the free host is busy | resend; try another free model |
+
+* Same key, other free models: `google/gemma-4-31b-it:free`, `openrouter/free`
+* **One key per person**: a shared key shares the same 50 requests
+* 10 USD of credit lifts it to 1000 a day: not for today
+
+## Step 2 — free means: fictional data only
+
+* On free models the host may **log** prompts and answers and use them to improve the model
+* Today every file is **fictional**; real files wait for an institutional model
+* Rules from Part 1 stay: mask first, work in `work\masked`, delete chats you no longer need
+* The institutional answer is a **model run by the university** (sTIC GPUs): then the limits and the logging go away
+* Until then: free model + fictional data, or masked data and a person who reads every result
+
+## Step 2 — when free runs out: OmniRoute (shown)
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}
+  \setunirow{10.8cm}{3}{6mm}\setlength{\unih}{2.1cm}
+  \node[uni=cblue] (a) {\textbf{goose}\\ asks one address:\\ \texttt{localhost:20128}};
+  \node[uni=corange, right=6mm of a] (b) {\textbf{OmniRoute}\\ your PC: picks a\\ healthy free model};
+  \node[uni=cgreen, right=6mm of b] (c) {\textbf{Free tiers}\\ OpenRouter, Groq,\\ Mistral, others};
+  \draw[arc] (a) -- (b); \draw[arc] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+```
+* An open-source gateway (MIT): when one free provider hits its limit, it **falls back** to the next one
+* goose is a supported client: `omniroute run goose --model <id>` or `omniroute configure goose`
+* You bring **your own accounts**; it needs Node.js (`npm install -g omniroute`) and a few minutes of setup
+* Good for home use and for a team gateway; **not** for the lab today: the trainer shows it
+
+## Step 2 — what we use, what we keep as backup
+
+| Option | Role | Note |
+|:------------------------|:----------------------|:---------------------------------------|
+| **IAedu bridge** | **first** | university GPT; daily limit; bridge running |
+| **Skynet** | **second** (IAedu fails) | university models; course key |
+| **OpenRouter free** | third | one key each; 50 requests/day |
+| OmniRoute | mentioned | home: chain several free providers |
+| University model (sTIC) | not yet | the right answer for real data |
+
+* Test with the ready test (Step 4) before a long task
 
 ## Step 3 — look around
 
@@ -1359,7 +1455,7 @@ header-includes:
 |:---------|:-------------------------------------|:------------------|:----------------------------|
 | 1 Mail | `triage-mailbox`, `reply-to-client` | mask the mailbox | scan; restore names |
 | 2 Documents | `summarise-with-sources`, `score-with-rubric`, `extract-and-count-fields` | convert to Markdown, mask | `office-checklist` |
-| 3 Data | `consolidate-order-files`, `check-totals`, `powerbi-starter` | mask client names | the card shows the proven total |
+| 3 Data | `consolidate-order-files`, `check-totals` | mask client names | the card shows the proven total |
 
 * Same four steps everywhere: inputs, workflow, output, check; the skills carry the method
 
@@ -1548,7 +1644,7 @@ header-includes:
 | C | Markdown table | `14 Jul 2026`, `EUR 1,234.50` |
 
 * In `datasets/uc3_orders/`: `orders_system_a.csv`, `_b.csv`, `_c.md`; July to September, **one order exported twice**
-* The ask: *one table, totals per client per month, in Excel; and a file Power BI can open*
+* The ask: *one table, totals per client per month, in Excel; and a clean CSV for later*
 
 ## Use case 3 — Workflow: from documents to a workbook
 
@@ -1594,57 +1690,6 @@ header-includes:
 * **One cell by hand**: filter one client and month in Excel and add it up
 * If one of the three fails, ask goose *"show the rows behind this number"*
 
-## Use case 3 — Power BI on Windows
-
-* **Power BI Desktop** runs on **Windows** only; the browser version covers most building tasks
-* Load `orders_clean.csv`: one header row, one date format, dot decimals, no merged cells
-* Build one chart: totals per month, split by client; the numbers must match the Excel table
-* The agent cleans and checks; the **picture** is yours: choose what the boss needs to see
-
-## Use case 3 — A Power BI project from the checked CSV
-
-| Step | Who | What |
-|:--------------|:-----------------:|:-------------------------------------------------------------|
-| 1 Check | you + goose | `check-totals`: rows 120, total EUR 152 205.77 |
-| 2 Write | goose | skill `powerbi-starter` writes `Orders.pbip` and its folders |
-| 3 Open | you | double-click `Orders.pbip` in Power BI Desktop |
-| 4 Refresh | you | Home $\to$ Refresh: the project holds no data yet |
-| 5 Compare | you | the card shows the total of step 1 (**152.21K** = 152 205.77, abbreviated) |
-
-* A report built on an unchecked file is a nicely drawn mistake
-
-## What is inside the project
-
-| Part | Holds |
-|:------------------------------------|:----------------------------------------------------------|
-| `Orders.pbip` | the file you open |
-| `Orders.SemanticModel` | the `orders` table, a `CsvPath` parameter, three measures |
-| `Orders.Report` | one page: a card and a bar chart per client |
-
-* Measures: **Total EUR**, **Order count**, **Average order**; all plain text files (TMDL and JSON)
-* Opened empty at first: Refresh loads the data; tested on Windows 11 with Power BI Desktop 2.160
-* If the CSV moves, change `CsvPath` under Transform data
-
-## Use case 3 — Power BI or Metabase: the same CSV
-
-| | Power BI Desktop | Metabase |
-|:-------------------|:-------------------------------------|:-------------------------------------|
-| Runs on | **Windows** only | any system, in a browser |
-| Cost | free Desktop, paid sharing | open source, free |
-| Start | Get data $\to$ Text/CSV | `docker compose up` |
-| In this course | trainees' machines | trainer demo, Linux laptop |
-
-* Same input: `orders_clean.csv`; same chart: totals per month, split by client
-* Same check: the picture must show **EUR 152 205.77** in total; a different number means a different file
-
-## Use case 3 — Metabase with Docker Compose
-
-* Two containers: **Postgres** holds the clean `orders` table, **Metabase** draws the charts in the browser
-* One command in `src/metabase/`: `./up.sh`: it also creates the admin, the database connection, the chart and the dashboard from `.env`
-* About 45 s from zero; the dashboard total must be the proven **152 205.77**
-* Trainees install nothing: the lesson is the **pipeline**, not the product
-* The password lives in a local `.env` file, never in a slide or a prompt
-
 ## Use case 3 — why data needs checks: a small case
 
 ![Rows fixed by goose in `contacts.csv`: 3 format fixes, 1 duplicate merged, 3 cells left as MISSING because the data was absent](plots/02/d2_contacts_fixes.pdf){width=38%}
@@ -1658,7 +1703,7 @@ header-includes:
 |:---------------|:----------------------------|:-------------------------|:------------------------|
 | Inputs | 20 mails | 8 reports | 3 order files |
 | Toolkit used | instructions + skill | instructions + rubric | skill + Excel/CSV output |
-| Output | labels + drafts | summary, grid, counts | Excel, CSV, chart |
+| Output | labels + drafts | summary, grid, counts | Excel table, CSV |
 | Human job | check labels, deny hidden orders | check 2 scores, the counts | check rows, total, one cell |
 
 * Same loop every time: **inputs, workflow, output, check** — the agent drafts, you decide
@@ -1673,7 +1718,7 @@ header-includes:
 
 ## Your setup at home (30 minutes)
 
-1. Install **goose Desktop** on Windows; ask the trainer for the provider and key
+1. Install **goose Desktop** on Windows; provider **IAedu** (bridge) first, **Skynet** if it fails, a free OpenRouter key (`nvidia/nemotron-3-ultra-550b-a55b:free`) last
 2. Create the **test folder**; put a fictional file inside; set **Manual approval**
 3. Write the **hints** of 5 lines: language, tone, "never invent", "write MISSING"
 4. Run `install.ps1 -Agent goose` for the skills and the masked reader
